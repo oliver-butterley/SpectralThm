@@ -62,7 +62,8 @@ integrates against the variation) does not compute `(∫ f dE) x` from it in gen
 @[expose] public section
 
 open scoped Function InnerProductSpace ENNReal
-open MeasureTheory ContinuousLinearMapWOT Filter Topology
+open MeasureTheory Filter Topology
+open ContinuousLinearMapWOT (continuous_dual_apply ringEquiv toCLM toCLM_injective)
 
 section Def
 
@@ -268,7 +269,7 @@ theorem hasSum_apply_iUnion {w : ℕ → Set X} (hw : ∀ i, MeasurableSet (w i)
   have hnorm (s : Finset ℕ) : ‖∑ i ∈ s, E (w i) x - E (⋃ i, w i) x‖ =
       √((E.measureOf x).real ((⋃ i, w i) \ ⋃ i ∈ s, w i)) := by
     rw [← sum_apply, ← E.apply_biUnion_finset (fun i _ j _ hij ↦ hd hij) (fun i _ ↦ hw i),
-      norm_sub_rev, ← _root_.sub_apply,
+      norm_sub_rev, ← sub_apply,
       ← E.apply_sdiff (hs s) hU (Set.iUnion₂_subset fun i _ ↦ Set.subset_iUnion w i),
       ← E.norm_apply_sq (hU.diff (hs s)), Real.sqrt_sq (norm_nonneg _)]
   rw [HasSum, tendsto_iff_norm_sub_tendsto_zero]
@@ -334,7 +335,7 @@ lemma variation_complexMeasure_le (x y : H) :
   refine VectorMeasure.variation_le_of_forall_eNorm_le fun w hw ↦ ?_
   have key : ‖⟪x, E w y⟫_ℂ‖ ≤ (‖E w x‖ ^ 2 + ‖E w y‖ ^ 2) / 2 :=
     (E.norm_inner_apply_le w x y).trans (by nlinarith [sq_nonneg (‖E w x‖ - ‖E w y‖)])
-  simp only [complexMeasure_apply, _root_.smul_apply, _root_.add_apply,
+  simp only [complexMeasure_apply, smul_apply, add_apply,
     E.measureOf_apply _ hw, smul_eq_mul]
   rw [← ofReal_norm, ← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine (ENNReal.ofReal_le_ofReal key).trans_eq ?_
@@ -353,7 +354,7 @@ lemma variation_complexMeasure_univ_le (x y : H) :
   have hbound (u v : H) :
       (E.complexMeasure u v).variation Set.univ ≤ ENNReal.ofReal ((‖u‖ ^ 2 + ‖v‖ ^ 2) / 2) := by
     refine (Measure.le_iff'.1 (E.variation_complexMeasure_le u v) _).trans_eq ?_
-    rw [_root_.smul_apply, _root_.add_apply, measureOf_univ, measureOf_univ, smul_eq_mul,
+    rw [smul_apply, add_apply, measureOf_univ, measureOf_univ, smul_eq_mul,
       ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_add (by positivity) (by positivity),
       div_eq_inv_mul, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_inv_of_pos two_pos,

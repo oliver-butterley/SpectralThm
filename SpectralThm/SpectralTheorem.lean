@@ -67,8 +67,9 @@ be used afterwards.
 
 @[expose] public section
 
-open MeasureTheory ContinuousLinearMap ContinuousLinearMapWOT ZeroAtInftyContinuousMap ZeroAtInfty
-open scoped InnerProductSpace MeasureTheory.ComplexMeasure ENNReal
+open MeasureTheory ContinuousLinearMap
+open ContinuousLinearMapWOT (ofCLM ofCLM_apply ofCLM_mul ofCLM_zero)
+open scoped InnerProductSpace MeasureTheory.ComplexMeasure ENNReal ZeroAtInfty
 
 noncomputable section
 
@@ -91,10 +92,9 @@ compact). -/
 noncomputable def cfcInnerFunctional (x y : H) : C₀(spectrum ℂ a, ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun f := ⟪x, cfcHom ha ((ContinuousMap.liftZeroAtInftyCLE (R := ℂ)).symm f) y⟫_ℂ
-      map_add' f g := by simp only [map_add, _root_.add_apply, inner_add_right]
+      map_add' f g := by simp only [map_add, add_apply, inner_add_right]
       map_smul' c f := by
-        simp only [map_smul, _root_.smul_apply, inner_smul_right, RingHom.id_apply,
-          smul_eq_mul] }
+        simp only [map_smul, smul_apply, inner_smul_right, RingHom.id_apply, smul_eq_mul] }
     (‖x‖ * ‖y‖) fun f ↦ ha.norm_inner_cfcHom_apply_le x y _
 
 @[simp]
