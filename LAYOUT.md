@@ -35,6 +35,10 @@ The repository is organized as follows:
       (the retraction onto the unit ball) and
       [`Analysis/InnerProductSpace/Adjoint.lean`](ToMathlib/Analysis/InnerProductSpace/Adjoint.lean)
       (inner products with star projections).
+    - [`Analysis/Normed/Group/Basic.lean`](ToMathlib/Analysis/Normed/Group/Basic.lean) and
+      [`MeasureTheory/MeasurableSpace/Embedding.lean`](ToMathlib/MeasureTheory/MeasurableSpace/Embedding.lean):
+      norm bounds and measurability for the extension by zero `Function.extend Subtype.val g 0`
+      of a function on a subset.
     - [`MeasureTheory/Integral/RieszMarkovKakutani/Complex.lean`](ToMathlib/MeasureTheory/Integral/RieszMarkovKakutani/Complex.lean):
       the Riesz–Markov–Kakutani theorem for complex functionals on `C₀(X, ℂ)`, with a finiteness
       criterion for the real Riesz measure in

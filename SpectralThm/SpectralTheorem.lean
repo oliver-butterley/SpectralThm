@@ -67,8 +67,9 @@ be used afterwards.
 
 @[expose] public section
 
-open MeasureTheory ContinuousLinearMap ContinuousLinearMapWOT ZeroAtInftyContinuousMap ZeroAtInfty
-open scoped InnerProductSpace MeasureTheory.ComplexMeasure ENNReal
+open MeasureTheory ContinuousLinearMap
+open ContinuousLinearMapWOT (ofCLM ofCLM_apply ofCLM_mul ofCLM_zero)
+open scoped InnerProductSpace MeasureTheory.ComplexMeasure ENNReal ZeroAtInfty
 
 noncomputable section
 
@@ -91,10 +92,9 @@ compact). -/
 noncomputable def cfcInnerFunctional (x y : H) : C₀(spectrum ℂ a, ℂ) →L[ℂ] ℂ :=
   LinearMap.mkContinuous
     { toFun f := ⟪x, cfcHom ha ((ContinuousMap.liftZeroAtInftyCLE (R := ℂ)).symm f) y⟫_ℂ
-      map_add' f g := by simp only [map_add, _root_.add_apply, inner_add_right]
+      map_add' f g := by simp only [map_add, add_apply, inner_add_right]
       map_smul' c f := by
-        simp only [map_smul, _root_.smul_apply, inner_smul_right, RingHom.id_apply,
-          smul_eq_mul] }
+        simp only [map_smul, smul_apply, inner_smul_right, RingHom.id_apply, smul_eq_mul] }
     (‖x‖ * ‖y‖) fun f ↦ ha.norm_inner_cfcHom_apply_le x y _
 
 @[simp]
@@ -170,9 +170,9 @@ lemma cfcMeasure_smul_right (c : ℂ) (x y : H) :
 /-- `E_{y,x} = conj E_{x,y}`. -/
 lemma cfcMeasure_swap (x y : H) : ha.cfcMeasure y x = (ha.cfcMeasure x y).conj :=
   (ha.eq_cfcMeasure fun f ↦ by
-    rw [ComplexMeasure.integral_conj]
-    change starRingEnd ℂ (∫ᶜ z, (star f) z ∂(ha.cfcMeasure x y)) = _
-    rw [integral_cfcMeasure, inner_conj_symm, map_star, star_eq_adjoint, adjoint_inner_left]).symm
+    simp_rw [ComplexMeasure.integral_conj, starRingEnd_apply, ← ContinuousMap.star_apply]
+    rw [integral_cfcMeasure, ← starRingEnd_apply, inner_conj_symm, map_star, star_eq_adjoint,
+      adjoint_inner_left]).symm
 
 /-- For continuous `f`, the measure `w ↦ ∫_w f dE_{x,y}` is `E_{f̄(a) x, y}`. -/
 lemma withDensity_cfcMeasure (f : C(spectrum ℂ a, ℂ)) (x y : H) :
@@ -182,7 +182,7 @@ lemma withDensity_cfcMeasure (f : C(spectrum ℂ a, ℂ)) (x y : H) :
     have hf := ComplexMeasure.integrable_continuousMap (ha.cfcMeasure x y) f
     rw [ComplexMeasure.integral_withDensity hf (ComplexMeasure.integrable_withDensity_of_bound hf
       g.continuous.aestronglyMeasurable ‖g‖ (ae_of_all _ g.norm_coe_le_norm))]
-    change ∫ᶜ z, (g * f) z ∂(ha.cfcMeasure x y) = _
+    simp_rw [← ContinuousMap.mul_apply]
     rw [integral_cfcMeasure, map_star, star_eq_adjoint, adjoint_inner_left,
       ← mul_apply_eq_comp, ← map_mul, mul_comm]
 

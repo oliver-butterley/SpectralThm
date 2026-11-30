@@ -7,6 +7,9 @@ module
 
 public import SpectralThm.BorelFunctionalCalculus
 
+import ToMathlib.Analysis.Normed.Group.Basic
+import ToMathlib.MeasureTheory.MeasurableSpace.Embedding
+
 /-!
 # The spectrum of `f(a)` in the Borel functional calculus
 
@@ -90,30 +93,28 @@ section Comp
 
 open Function
 
-omit hf in
-private lemma norm_extend_val_le {S : Set ℂ} [CompactSpace S] (k : C(S, ℂ)) (w : ℂ) :
-    ‖extend Subtype.val k 0 w‖ ≤ ‖k‖ := by
-  by_cases hw : w ∈ S
-  · rw [extend_val_apply hw]
-    exact k.norm_coe_le_norm _
-  · simp [extend_val_apply' hw]
-
 private lemma memLp_extend_val (k : C(spectrum ℂ (ha.bfc f), ℂ)) :
-    MemLp (fun z : spectrum ℂ a ↦ extend Subtype.val k 0 (f z)) ∞ ha.spectralMeasure.measure := by
-  refine memLp_top_of_bound ?_ ‖k‖ (ae_of_all _ fun _ ↦ norm_extend_val_le k _)
-  exact (((MeasurableEmbedding.subtypeVal (spectrum.isClosed ℂ _).measurableSet).measurable_extend
-    k.continuous.measurable measurable_const).comp_aemeasurable
-    hf.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    MemLp (fun z : spectrum ℂ a ↦ extend Subtype.val k 0 (f z)) ∞ ha.spectralMeasure.measure :=
+  memLp_top_of_bound (((spectrum.isClosed ℂ _).measurableSet.measurable_extend_val
+      k.continuous.measurable measurable_zero).comp_aemeasurable
+      hf.aestronglyMeasurable.aemeasurable).aestronglyMeasurable ‖k‖
+    (ae_of_all _ fun _ ↦ norm_extend_val_le (norm_nonneg k) k.norm_coe_le_norm _)
+
+/-- `(k ∘ f)(a)`, for `k` on `σ(f(a))` extended by zero, only depends on the values of `k` on
+`σ(f(a))`: it is `(g ∘ f)(a)` for any `g` which agrees with `k` there. -/
+private lemma bfc_extend_val_comp {k : C(spectrum ℂ (ha.bfc f), ℂ)} (g : ℂ → ℂ)
+    (h : ∀ z (hz : z ∈ spectrum ℂ (ha.bfc f)), k ⟨z, hz⟩ = g z) :
+    ha.bfc (fun z ↦ extend Subtype.val k 0 (f z)) = ha.bfc fun z ↦ g (f z) := by
+  refine ha.bfc_congr_ae ?_
+  filter_upwards [ha.ae_mem_spectrum_bfc hf] with z hz
+  rw [extend_val_apply hz, h _ hz]
 
 /-- The `*`-homomorphism `k ↦ (k ∘ f)(a)` from `C(σ(f(a)), ℂ)`; it is `cfcHom` (see `cfc_bfc`). -/
 private noncomputable def bfcCompHom : C(spectrum ℂ (ha.bfc f), ℂ) →⋆ₐ[ℂ] H →L[ℂ] H where
   toFun k := ha.bfc fun z ↦ extend Subtype.val k 0 (f z)
   map_one' := by
-    rw [← ha.bfc_const_one]
-    refine ha.bfc_congr_ae ?_
-    filter_upwards [ha.ae_mem_spectrum_bfc hf] with z hz
-    rw [extend_val_apply hz]
-    rfl
+    rw [ha.bfc_extend_val_comp hf (fun _ ↦ 1) fun _ _ ↦ ContinuousMap.one_apply _,
+      ha.bfc_const_one]
   map_mul' k l := by
     rw [← ha.bfc_mul (ha.memLp_extend_val hf k) (ha.memLp_extend_val hf l)]
     refine ha.bfc_congr fun w _ ↦ ?_
@@ -127,11 +128,8 @@ private noncomputable def bfcCompHom : C(spectrum ℂ (ha.bfc f), ℂ) →⋆ₐ
     refine ha.bfc_congr fun w _ ↦ ?_
     by_cases hw : f w ∈ spectrum ℂ (ha.bfc f) <;> simp [extend_val_apply, hw]
   commutes' c := by
-    rw [← ha.bfc_const]
-    refine ha.bfc_congr_ae ?_
-    filter_upwards [ha.ae_mem_spectrum_bfc hf] with z hz
-    rw [extend_val_apply hz]
-    rfl
+    rw [ha.bfc_extend_val_comp hf (fun _ ↦ c) fun _ _ ↦ by
+      rw [ContinuousMap.algebraMap_apply, smul_eq_mul, mul_one], ha.bfc_const]
   map_star' k := by
     rw [← ha.bfc_star (ha.memLp_extend_val hf k)]
     refine ha.bfc_congr fun w _ ↦ ?_
@@ -147,18 +145,13 @@ theorem cfc_bfc {g : ℂ → ℂ} (hg : ContinuousOn g (spectrum ℂ (ha.bfc f))
     cfc g (ha.bfc f) = ha.bfc (fun z ↦ g (f z)) := by
   have hcont : Continuous (ha.bfcCompHom hf) :=
     AddMonoidHomClass.continuous_of_bound _ 1 fun k ↦ by
-      simpa [bfcCompHom_apply] using ha.norm_bfc_le (norm_nonneg k) fun _ _ ↦ norm_extend_val_le k _
+      simpa [bfcCompHom_apply] using
+        ha.norm_bfc_le (norm_nonneg k) fun _ _ ↦ norm_extend_val_le (norm_nonneg k)
+          k.norm_coe_le_norm _
   have hid : ha.bfcCompHom hf (.restrict (spectrum ℂ (ha.bfc f)) (.id ℂ)) = ha.bfc f := by
-    rw [bfcCompHom_apply]
-    refine ha.bfc_congr_ae ?_
-    filter_upwards [ha.ae_mem_spectrum_bfc hf] with z hz
-    rw [extend_val_apply hz]
-    rfl
-  rw [cfc_apply g (ha.bfc f), cfcHom_eq_of_continuous_of_map_id _ _ hcont hid, bfcCompHom_apply]
-  refine ha.bfc_congr_ae ?_
-  filter_upwards [ha.ae_mem_spectrum_bfc hf] with z hz
-  rw [extend_val_apply hz]
-  rfl
+    rw [bfcCompHom_apply, ha.bfc_extend_val_comp hf (fun z ↦ z) fun z _ ↦ by simp]
+  rw [cfc_apply g (ha.bfc f), cfcHom_eq_of_continuous_of_map_id _ _ hcont hid, bfcCompHom_apply,
+    ha.bfc_extend_val_comp hf g fun z hz ↦ by simp]
 
 end Comp
 

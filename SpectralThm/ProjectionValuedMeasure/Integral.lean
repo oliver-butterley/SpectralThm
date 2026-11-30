@@ -141,16 +141,14 @@ noncomputable def simpleIntegral : SimpleFunc X ℂ →⋆ₐ[ℂ] H →L[ℂ] H
   map_add' s t := SimpleFunc.setToSimpleFunc_add _ (E.finMeasAdditive_weightedSMul 0)
     integrable_zero_measure integrable_zero_measure
   map_one' := by
-    change (SimpleFunc.const X (1 : ℂ)).setToSimpleFunc _ = 1
-    rw [SimpleFunc.setToSimpleFunc_const _ E.weightedSMul_empty, weightedSMul_apply, one_smul,
-      apply_univ]
+    rw [← SimpleFunc.const_one, SimpleFunc.setToSimpleFunc_const _ E.weightedSMul_empty,
+      weightedSMul_apply, one_smul, apply_univ]
   map_mul' s t := by
     have hst : s * t = (s.pair t).map fun p ↦ p.1 * p.2 := SimpleFunc.ext fun _ ↦ rfl
     simp only [hst, E.setToSimpleFunc_pair_map s t (g := fun p ↦ p.1 * p.2) (by simp)]
     simp only [SimpleFunc.setToSimpleFunc, weightedSMul_apply, Finset.sum_mul_sum, smul_mul_smul,
       ← E.apply_inter (SimpleFunc.measurableSet_fiber _ _) (SimpleFunc.measurableSet_fiber _ _)]
   commutes' c := by
-    change (algebraMap ℂ (SimpleFunc X ℂ) c).setToSimpleFunc _ = _
     rw [← SimpleFunc.const_algebraMap, SimpleFunc.setToSimpleFunc_const _ E.weightedSMul_empty,
       weightedSMul_apply, apply_univ, Algebra.algebraMap_self, RingHom.id_apply,
       Algebra.algebraMap_eq_smul_one]
