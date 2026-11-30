@@ -64,7 +64,7 @@ The hypothesis that `f` is in the domain of the calculus is stated as
 directly; `IsStarNormal.memLp_of_bound` and `IsStarNormal.memLp_of_continuousOn` produce it.
 Statements about `f(a)` for arbitrary `f` reduce to the case `f ∈ L^∞(E)` (the junk value `0`
 being trivial) by `IsStarNormal.bfc_cases`, or to integrals `∫ F dE` with `F ∈ L^∞(E)` by
-`IsStarNormal.bfc_induction`.
+`IsStarNormal.bfc_cases_integral`.
 
 The generic names `bfc` / `bfcHom` (without namespace, in the style of `cfc` / `cfcHom`) are
 reserved for an abstract Borel functional calculus class, of which this would be the instance for
@@ -118,7 +118,7 @@ lemma bfc_cases {P : (H →L[ℂ] H) → Prop} (h0 : P 0)
 
 /-- Induction principle for `bfc`: a property of operators which holds for `0` and for every
 `∫ F dE` with `F ∈ L^∞(E)` holds for `f(a)`. -/
-lemma bfc_induction {P : (H →L[ℂ] H) → Prop} (h0 : P 0)
+lemma bfc_cases_integral {P : (H →L[ℂ] H) → Prop} (h0 : P 0)
     (hE : ∀ F : ha.spectralMeasure.Linfty, P (ha.spectralMeasure.integral F)) : P (ha.bfc f) :=
   ha.bfc_cases h0 fun hf ↦ ha.bfc_eq_integral hf ▸ hE _
 
@@ -305,12 +305,12 @@ theorem bfc_indicator {s : Set ℂ} (hs : MeasurableSet s) :
 /-- An operator commuting with `a` commutes with `f(a)`. -/
 theorem commute_bfc {S : H →L[ℂ] H} (h : Commute S a) (f : ℂ → ℂ) :
     Commute S (ha.bfc f) :=
-  ha.bfc_induction (.zero_right S) <| ha.spectralMeasure.commute_integral_of_forall_commute
+  ha.bfc_cases_integral (.zero_right S) <| ha.spectralMeasure.commute_integral_of_forall_commute
     (ha.forall_commute_spectralMeasure_iff.2 h)
 
 lemma bfc_commute_bfc (f g : ℂ → ℂ) : Commute (ha.bfc f) (ha.bfc g) :=
-  ha.bfc_induction (P := (Commute · (ha.bfc g))) (.zero_left _) fun F ↦
-    ha.bfc_induction (.zero_right _) (ha.spectralMeasure.commute_integral F)
+  ha.bfc_cases_integral (P := (Commute · (ha.bfc g))) (.zero_left _) fun F ↦
+    ha.bfc_cases_integral (.zero_right _) (ha.spectralMeasure.commute_integral F)
 
 /-- `f(a)` is normal. -/
 instance isStarNormal_bfc (f : ℂ → ℂ) : IsStarNormal (ha.bfc f) :=

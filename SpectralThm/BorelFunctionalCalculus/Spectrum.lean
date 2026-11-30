@@ -149,10 +149,9 @@ theorem cfc_bfc {g : ℂ → ℂ} (hg : ContinuousOn g (spectrum ℂ (ha.bfc f))
         ha.norm_bfc_le (norm_nonneg k) fun _ _ ↦ norm_extend_val_le (norm_nonneg k)
           k.norm_coe_le_norm _
   have hid : ha.bfcCompHom hf (.restrict (spectrum ℂ (ha.bfc f)) (.id ℂ)) = ha.bfc f := by
-    rw [bfcCompHom_apply, ha.bfc_extend_val_comp hf (fun z ↦ z) fun z _ ↦ by
-      rw [ContinuousMap.restrict_apply, ContinuousMap.id_apply]]
+    rw [bfcCompHom_apply, ha.bfc_extend_val_comp hf (fun z ↦ z) fun z _ ↦ by simp]
   rw [cfc_apply g (ha.bfc f), cfcHom_eq_of_continuous_of_map_id _ _ hcont hid, bfcCompHom_apply,
-    ha.bfc_extend_val_comp hf g fun z hz ↦ by rw [ContinuousMap.coe_mk, Set.domRestrict_apply]]
+    ha.bfc_extend_val_comp hf g fun z hz ↦ by simp]
 
 end Comp
 
