@@ -38,9 +38,11 @@ variable {R : Type*} [NormedAddCommGroup R] [StarAddMonoid R] [NormedStarGroup R
 
 namespace Lp
 
+/-- The star operation on `Lp R p μ` is additive. -/
 noncomputable instance instStarAddMonoid : StarAddMonoid (Lp R p μ) where
   star_add f g := Subtype.ext <| star_add (R := α →ₘ[μ] R) f g
 
+/-- The star operation on `Lp R p μ` is compatible with scalar multiplication. -/
 instance instStarModule {𝕜 : Type*} [NormedRing 𝕜] [Star 𝕜] [Module 𝕜 R] [IsBoundedSMul 𝕜 R]
     [StarModule 𝕜 R] :
     StarModule 𝕜 (Lp R p μ) where
@@ -48,6 +50,7 @@ instance instStarModule {𝕜 : Type*} [NormedRing 𝕜] [Star 𝕜] [Module �
 
 end Lp
 
+/-- `MemLp.toLp` commutes with `star`. -/
 theorem MemLp.toLp_star {f : α → R} (hf : MemLp f p μ) :
     hf.star.toLp (star f) = star (hf.toLp f) :=
   rfl

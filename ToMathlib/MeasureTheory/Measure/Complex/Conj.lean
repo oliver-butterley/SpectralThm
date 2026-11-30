@@ -53,6 +53,7 @@ lemma conj_conj : μ.conj.conj = μ := by
   ext s hs
   simp
 
+/-- The conjugate of a complex measure has the same variation: `|conj μ| = |μ|`. -/
 @[simp]
 lemma variation_conj : μ.conj.variation = μ.variation := by
   have h (ν : ComplexMeasure X) : ν.conj.variation ≤ ν.variation :=

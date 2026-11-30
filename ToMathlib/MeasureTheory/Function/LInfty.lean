@@ -65,9 +65,11 @@ variable {R : Type*} [NormedRing R]
 noncomputable instance instMul : Mul (Lp R ∞ μ) where
   mul f g := f • g
 
+/-- The product in `L^∞` is computed pointwise almost everywhere. -/
 theorem coeFn_mul (f g : Lp R ∞ μ) : ⇑(f * g) =ᵐ[μ] ⇑f * g :=
   Lp.coeFn_lpSMul f g
 
+/-- `MemLp.toLp` is multiplicative on `L^∞`. -/
 theorem toLp_mul {f g : α → R} (hf : MemLp f ∞ μ) (hg : MemLp g ∞ μ) :
     (hf.mul hg).toLp (f * g) = hf.toLp f * hg.toLp g :=
   Lp.ext <| (MemLp.coeFn_toLp _).trans <| by
@@ -77,6 +79,7 @@ theorem toLp_mul {f g : α → R} (hf : MemLp f ∞ μ) (hg : MemLp g ∞ μ) :
 
 /-! ### Constants -/
 
+/-- Constant functions belong to `L^∞`, without any finiteness assumption on `μ`. -/
 theorem _root_.MeasureTheory.const_mem_Linfty (c : R) :
     (AEEqFun.const α c : α →ₘ[μ] R) ∈ Lp R ∞ μ :=
   (memLp_top_const c).eLpNorm_mk_lt_top
@@ -92,6 +95,7 @@ def const : R →+ Lp R ∞ μ where
 theorem const_val (c : R) : (const c : Lp R ∞ μ).val = AEEqFun.const α c :=
   rfl
 
+/-- `Linfty.const c` is almost everywhere equal to the constant function `c`. -/
 theorem coeFn_const (c : R) : const (μ := μ) c =ᵐ[μ] Function.const α c :=
   AEEqFun.coeFn_const α c
 
@@ -101,6 +105,7 @@ noncomputable instance instOne : One (Lp R ∞ μ) where
 theorem one_def : (1 : Lp R ∞ μ) = const 1 :=
   rfl
 
+/-- The unit of `L^∞` is almost everywhere equal to the constant function `1`. -/
 theorem coeFn_one : ⇑(1 : Lp R ∞ μ) =ᵐ[μ] 1 :=
   coeFn_const 1
 
@@ -154,10 +159,13 @@ noncomputable instance instAlgebra : Algebra 𝕜 (Lp R ∞ μ) :=
 noncomputable instance instNormedAlgebra : NormedAlgebra 𝕜 (Lp R ∞ μ) where
   norm_smul_le := norm_smul_le
 
+/-- The algebra map into `L^∞` is given by constant functions. -/
 theorem algebraMap_eq_const (c : 𝕜) : algebraMap 𝕜 (Lp R ∞ μ) c = const (algebraMap 𝕜 R c) := by
   rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, one_def]
   rfl
 
+/-- `algebraMap 𝕜 (Lp R ∞ μ) c` is almost everywhere equal to the constant function
+`algebraMap 𝕜 R c`. -/
 theorem coeFn_algebraMap (c : 𝕜) :
     ⇑(algebraMap 𝕜 (Lp R ∞ μ) c) =ᵐ[μ] fun _ ↦ algebraMap 𝕜 R c := by
   rw [algebraMap_eq_const]

@@ -60,12 +60,16 @@ variable {α : Type*} {mα : MeasurableSpace α} {μ : Measure α}
 on simple functions is bounded by `C` in the `L^∞(μ)` norm. This is the `L^∞` analogue of
 `DominatedFinMeasAdditive`. -/
 structure DominatedLinftyAdditive (μ : Measure α) (T : Set α → E →L[ℝ] F) (C : ℝ) : Prop where
+  /-- `T` is additive on disjoint measurable sets. -/
   add : ∀ s t, MeasurableSet s → MeasurableSet t → Disjoint s t → T (s ∪ t) = T s + T t
+  /-- `T` vanishes on `μ`-null sets. -/
   eq_zero_of_measure_zero : ∀ s, MeasurableSet s → μ s = 0 → T s = 0
+  /-- The map induced by `T` on simple functions is bounded by `C` in the `L^∞(μ)` norm. -/
   norm_setToSimpleFunc_le : ∀ f : SimpleFunc α E, ‖f.setToSimpleFunc T‖ ≤ C * (eLpNorm f ∞ μ).toReal
 
 namespace DominatedLinftyAdditive
 
+/-- A `DominatedLinftyAdditive` set function is `FinMeasAdditive` for every measure. -/
 theorem finMeasAdditive (hT : DominatedLinftyAdditive μ T C) (ν : Measure α) :
     FinMeasAdditive ν T :=
   fun s t hs ht _ _ h ↦ hT.add s t hs ht h
@@ -97,10 +101,12 @@ theorem setToLinftyS_eq_setToSimpleFunc (T : Set α → E →L[ℝ] F) (f : Lp.s
     setToLinftyS T f = (toSimpleFunc f).setToSimpleFunc T :=
   rfl
 
+/-- On (the class of) a simple function, `setToLinftyS T` is `SimpleFunc.setToSimpleFunc T`. -/
 theorem setToLinftyS_toLp (hT : DominatedLinftyAdditive μ T C) (f : SimpleFunc α E) :
     setToLinftyS T (f.toLp (f.memLp_top μ)) = f.setToSimpleFunc T :=
   hT.setToSimpleFunc_congr (toSimpleFunc_toLp f _)
 
+/-- `setToLinftyS T` is additive. -/
 theorem setToLinftyS_add (hT : DominatedLinftyAdditive μ T C) (f g : Lp.simpleFunc E ∞ μ) :
     setToLinftyS T (f + g) = setToLinftyS T f + setToLinftyS T g := by
   rw [setToLinftyS,
@@ -108,6 +114,7 @@ theorem setToLinftyS_add (hT : DominatedLinftyAdditive μ T C) (f g : Lp.simpleF
     SimpleFunc.setToSimpleFunc_add T (hT.finMeasAdditive 0) integrable_zero_measure
       integrable_zero_measure, setToLinftyS, setToLinftyS]
 
+/-- `setToLinftyS T` commutes with scalar multiplication if `T` does. -/
 theorem setToLinftyS_smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 E] [IsBoundedSMul 𝕜 E]
     [DistribSMul 𝕜 F] (hT : DominatedLinftyAdditive μ T C)
     (h_smul : ∀ c : 𝕜, ∀ s x, T s (c • x) = c • T s x) (c : 𝕜) (f : Lp.simpleFunc E ∞ μ) :
@@ -116,6 +123,7 @@ theorem setToLinftyS_smul {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 E] [IsBo
     SimpleFunc.setToSimpleFunc_smul T (hT.finMeasAdditive 0) h_smul c integrable_zero_measure,
     setToLinftyS]
 
+/-- `setToLinftyS T` is bounded by `C` in the `L^∞` norm. -/
 theorem norm_setToLinftyS_le (hT : DominatedLinftyAdditive μ T C) (f : Lp.simpleFunc E ∞ μ) :
     ‖setToLinftyS T f‖ ≤ C * ‖f‖ :=
   (hT.norm_setToSimpleFunc_le _).trans_eq (by rw [norm_toSimpleFunc])
@@ -155,6 +163,7 @@ noncomputable def setToLinfty' (hT : DominatedLinftyAdditive μ T C)
 
 variable {𝕜}
 
+/-- `setToLinfty'` extends `setToLinftyS T`. -/
 theorem setToLinfty'_eq_setToLinftyS (hT : DominatedLinftyAdditive μ T C)
     (h_smul : ∀ c : 𝕜, ∀ s x, T s (c • x) = c • T s x) (f : Lp.simpleFunc E ∞ μ) :
     setToLinfty' 𝕜 hT h_smul f = setToLinftyS T f :=
@@ -167,6 +176,7 @@ theorem setToLinfty'_toLp (hT : DominatedLinftyAdditive μ T C)
     setToLinfty' 𝕜 hT h_smul ((f.memLp_top μ).toLp f) = f.setToSimpleFunc T := by
   rw [← toLp_eq_toLp f (f.memLp_top μ), setToLinfty'_eq_setToLinftyS, setToLinftyS_toLp hT]
 
+/-- `‖setToLinfty' 𝕜 hT h_smul f‖ ≤ C * ‖f‖`. -/
 theorem norm_setToLinfty'_le_mul_norm (hT : DominatedLinftyAdditive μ T C)
     (h_smul : ∀ c : 𝕜, ∀ s x, T s (c • x) = c • T s x) (f : Lp E ∞ μ) :
     ‖setToLinfty' 𝕜 hT h_smul f‖ ≤ C * ‖f‖ := by
@@ -193,6 +203,7 @@ continuous `ℝ`-linear map `Lp E ∞ μ →L[ℝ] F`. -/
 noncomputable def setToLinfty (hT : DominatedLinftyAdditive μ T C) : Lp E ∞ μ →L[ℝ] F :=
   setToLinfty' ℝ hT fun c s x ↦ (T s).map_smul c x
 
+/-- The `ℝ`-linear and `𝕜`-linear extensions of `T` agree. -/
 theorem setToLinfty_eq_setToLinfty' {𝕜 : Type*} [NormedRing 𝕜] [Module 𝕜 E] [Module 𝕜 F]
     [IsBoundedSMul 𝕜 E] [IsBoundedSMul 𝕜 F] (hT : DominatedLinftyAdditive μ T C)
     (h_smul : ∀ c : 𝕜, ∀ s x, T s (c • x) = c • T s x) (f : Lp E ∞ μ) :
@@ -201,10 +212,12 @@ theorem setToLinfty_eq_setToLinfty' {𝕜 : Type*} [NormedRing 𝕜] [Module �
     (isClosed_eq (setToLinfty hT).continuous (setToLinfty' 𝕜 hT h_smul).continuous) fun g ↦ ?_
   rw [setToLinfty, setToLinfty'_eq_setToLinftyS, setToLinfty'_eq_setToLinftyS]
 
+/-- `‖setToLinfty hT f‖ ≤ C * ‖f‖`. -/
 theorem norm_setToLinfty_le_mul_norm (hT : DominatedLinftyAdditive μ T C) (f : Lp E ∞ μ) :
     ‖setToLinfty hT f‖ ≤ C * ‖f‖ :=
   norm_setToLinfty'_le_mul_norm hT _ f
 
+/-- The operator norm of `setToLinfty hT` is at most `C`. -/
 theorem norm_setToLinfty_le (hT : DominatedLinftyAdditive μ T C) (hC : 0 ≤ C) :
     ‖setToLinfty hT‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hC (norm_setToLinfty_le_mul_norm hT)

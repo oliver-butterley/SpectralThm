@@ -26,7 +26,7 @@ extended norm, and `|μ - ν|(X)` an extended distance, on vector measures.
 
 ## References
 
-* Section 6.5 of [Walter Rudin, *Real and Complex Analysis*][Rud87]
+* Section 6.5 of [W. Rudin, *Real and Complex Analysis*][rudin1987]
 
 ## TODO
 
@@ -54,6 +54,7 @@ noncomputable instance instEMetricSpace : EMetricSpace (VectorMeasure X V) where
     simpa using variation_add_le (μ := μ - ν) (ν := ν - ρ) Set.univ
   eq_of_edist_eq_zero h := sub_eq_zero.mp (variation_univ_eq_zero.mp h)
 
+/-- The extended distance between vector measures is `|μ - ν|(X)`. -/
 lemma edist_eq_variation_sub (μ ν : VectorMeasure X V) :
     edist μ ν = (μ - ν).variation Set.univ :=
   rfl
@@ -68,6 +69,7 @@ noncomputable instance instENormedAddCommMonoid : ENormedAddCommMonoid (VectorMe
   eNorm_add_le μ ν := by simpa using variation_add_le (μ := μ) (ν := ν) Set.univ
   eNorm_eq_zero _ := variation_univ_eq_zero
 
+/-- The extended norm of a vector measure is `|μ|(X)`. -/
 lemma eNorm_eq_variation (μ : VectorMeasure X V) : ‖μ‖ₑ = μ.variation Set.univ :=
   rfl
 

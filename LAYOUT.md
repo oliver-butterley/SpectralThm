@@ -36,7 +36,9 @@ The repository is organized as follows:
       [`Analysis/InnerProductSpace/Adjoint.lean`](ToMathlib/Analysis/InnerProductSpace/Adjoint.lean)
       (inner products with star projections).
     - [`MeasureTheory/Integral/RieszMarkovKakutani/Complex.lean`](ToMathlib/MeasureTheory/Integral/RieszMarkovKakutani/Complex.lean):
-      the Riesz–Markov–Kakutani theorem for complex functionals on `C₀(X, ℂ)`.
+      the Riesz–Markov–Kakutani theorem for complex functionals on `C₀(X, ℂ)`, with a finiteness
+      criterion for the real Riesz measure in
+      [`RieszMarkovKakutani/Real.lean`](ToMathlib/MeasureTheory/Integral/RieszMarkovKakutani/Real.lean).
 - [`.github`](.github) contains GitHub-specific configuration files and workflows.
     - [`workflows`](.github/workflows) contains GitHub Actions workflow files.
         - [`ci.yml`](.github/workflows/ci.yml) builds the Lean project on pushes, pull requests

@@ -22,16 +22,16 @@ import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
   (the complex analogue of `MeasureTheory.SignedMeasure.withDensityᵥ_rnDeriv_eq`).
 * `MeasureTheory.ComplexMeasure.withDensityᵥ_variation_rnDeriv_eq`: `μ = (dμ/d|μ|) |μ|`.
 * `MeasureTheory.ComplexMeasure.ae_norm_rnDeriv_variation_eq_one`: `‖dμ/d|μ|‖ = 1` `|μ|`-a.e.
-  (polar decomposition, [Rudin RCA 6.12]).
+  (polar decomposition, [rudin1987], Theorem 6.12).
 * `MeasureTheory.ComplexMeasure.integral_withDensityᵥ`: `∫ f d(k ν) = ∫ k f dν`.
 * `MeasureTheory.ComplexMeasure.integral_eq_integral_rnDeriv`: `∫ f dμ = ∫ (dμ/d|μ|) f d|μ|`
-  [Rudin RCA 6.18].
+  ([rudin1987], Theorem 6.18).
 * `MeasureTheory.Measure.integral_rnDeriv_mul_of_le`: if `m ≤ ν` then `∫ (dm/dν) g dν = ∫ g dm`
   for complex-valued `g`.
 
 ## References
 
-* Section 6 of [Walter Rudin, Real and Complex Analysis.][Rud87]
+* Section 6 of [W. Rudin, *Real and Complex Analysis*][rudin1987]
 -/
 
 @[expose] public section
@@ -47,6 +47,7 @@ variable {X : Type*} {mX : MeasurableSpace X}
 theorem ext {μ ν : ComplexMeasure X} (hre : μ.re = ν.re) (him : μ.im = ν.im) : μ = ν :=
   equivSignedMeasure.injective <| by simp [hre, him]
 
+/-- Two complex measures are equal iff their real and imaginary parts are. -/
 theorem ext_iff {μ ν : ComplexMeasure X} : μ = ν ↔ μ.re = ν.re ∧ μ.im = ν.im :=
   ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun h ↦ ext h.1 h.2⟩
 
@@ -74,10 +75,13 @@ theorem im_withDensityᵥ {μ : Measure X} {f : X → ℂ} (hf : Integrable f μ
       (Complex.imCLM.integrable_comp hf) hE]
   simp
 
+/-- The real part of `dc/dμ` is the Radon–Nikodym derivative of the real part of `c`. -/
 theorem re_comp_rnDeriv (c : ComplexMeasure X) (μ : Measure X) :
     Complex.re ∘ c.rnDeriv μ = c.re.rnDeriv μ :=
   rfl
 
+/-- The imaginary part of `dc/dμ` is the Radon–Nikodym derivative of the imaginary part of
+`c`. -/
 theorem im_comp_rnDeriv (c : ComplexMeasure X) (μ : Measure X) :
     Complex.im ∘ c.rnDeriv μ = c.im.rnDeriv μ :=
   rfl
@@ -98,8 +102,8 @@ theorem withDensityᵥ_variation_rnDeriv_eq (μ : ComplexMeasure X) :
     μ.variation.withDensityᵥ (μ.rnDeriv μ.variation) = μ :=
   withDensityᵥ_rnDeriv_eq _ _ <| VectorMeasure.absolutelyContinuous μ
 
-/-- **Polar decomposition** of a complex measure [Rudin RCA 6.12]: the density `dμ/d|μ|` has
-norm one `|μ|`-almost everywhere. -/
+/-- **Polar decomposition** of a complex measure ([rudin1987], Theorem 6.12): the density
+`dμ/d|μ|` has norm one `|μ|`-almost everywhere. -/
 theorem ae_norm_rnDeriv_variation_eq_one (μ : ComplexMeasure X) :
     ∀ᵐ x ∂μ.variation, ‖μ.rnDeriv μ.variation x‖ = 1 := by
   have hDensity := congrArg VectorMeasure.variation (withDensityᵥ_variation_rnDeriv_eq μ)
@@ -163,8 +167,8 @@ theorem integral_withDensityᵥ {ν : Measure X} {k : X → ℂ} (hk : Integrabl
     · simp [h]
     · rw [hx (by simpa using h)]
 
-/-- The integral against a complex measure in terms of its polar decomposition [Rudin RCA 6.18]:
-`∫ f dμ = ∫ (dμ/d|μ|) f d|μ|`. -/
+/-- The integral against a complex measure in terms of its polar decomposition
+([rudin1987], Theorem 6.18): `∫ f dμ = ∫ (dμ/d|μ|) f d|μ|`. -/
 theorem integral_eq_integral_rnDeriv (μ : ComplexMeasure X) {f : X → ℂ}
     (hf : Integrable f μ.variation) :
     ∫ᶜ x, f x ∂μ = ∫ x, μ.rnDeriv μ.variation x * f x ∂μ.variation := by

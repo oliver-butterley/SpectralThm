@@ -8,7 +8,9 @@ module
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 public import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import ToMathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 public import ToMathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.Topology.ContinuousMap.CompactlySupported
 public import ToMathlib.Topology.ContinuousMap.ZeroAtInfty
 
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
@@ -18,7 +20,6 @@ import ToMathlib.Analysis.Normed.Module.Ball.Retraction
 import ToMathlib.MeasureTheory.Measure.Complex.RadonNikodym
 import ToMathlib.MeasureTheory.Measure.Regular
 import ToMathlib.MeasureTheory.VectorMeasure.Variation.EMetric
-import ToMathlib.Topology.ContinuousMap.CompactlySupported
 
 /-!
 # Riesz–Markov–Kakutani representation theorem for complex linear functionals
@@ -72,7 +73,7 @@ The uniqueness proof uses the polar decomposition of a complex measure
 
 ## References
 
-* Section 6 of [Walter Rudin, Real and Complex Analysis.][Rud87]
+* Section 6 of [W. Rudin, *Real and Complex Analysis*][rudin1987]
 
 ## TODO
 
@@ -96,7 +97,7 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [N
   [MeasurableSpace X] [BorelSpace X]
 
 /-- A complex measure with regular variation which integrates every compactly supported continuous
-function to zero is zero [Rudin RCA 6.19]. -/
+function to zero is zero ([rudin1987], Theorem 6.19). -/
 theorem eq_zero_of_forall_integral_eq_zero {μ : ComplexMeasure X} [μ.variation.Regular]
     (h : ∀ f : C_c(X, ℂ), ∫ᶜ x, f x ∂μ = 0) : μ = 0 := by
   rw [← VectorMeasure.variation_univ_eq_zero, ← measureReal_eq_zero_iff]
@@ -141,31 +142,13 @@ theorem rieszMeasure_unique {μ₁ μ₂ : ComplexMeasure X} [(μ₁ - μ₂).va
     (h₂ : ∀ f : C₀(X, ℂ), ∫ᶜ x, f x ∂μ₂ = Φ f) :
     μ₁ = μ₂ := by
   refine eq_of_sub_eq_zero (ComplexMeasure.eq_zero_of_forall_integral_eq_zero fun f ↦ ?_)
-  have hf (ν : ComplexMeasure X) : ν.Integrable f := (.ofClass f : C₀(X, ℂ)).toBCF.integrable _
-  rw [VectorMeasure.integral_sub_vectorMeasure (hf μ₁) (hf μ₂)]
-  exact sub_eq_zero.mpr ((h₁ (.ofClass f)).trans (h₂ (.ofClass f)).symm)
+  let g : C₀(X, ℂ) := f.toZeroAtInfty
+  have hg (ν : ComplexMeasure X) : ν.Integrable g := g.toBCF.integrable _
+  change ∫ᶜ x, g x ∂(μ₁ - μ₂) = 0
+  rw [VectorMeasure.integral_sub_vectorMeasure (hg μ₁) (hg μ₂)]
+  exact sub_eq_zero.mpr ((h₁ g).trans (h₂ g).symm)
 
 end ComplexRMK
-
-namespace RealRMK
-
-variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X]
-  [BorelSpace X]
-
-/-- The Riesz measure of a positive functional `Λ` is finite if `Λ` is bounded on functions with
-values in `[0, 1]`. -/
-theorem isFiniteMeasure_rieszMeasure (Λ : C_c(X, ℝ) →ₚ[ℝ] ℝ) {C : ℝ}
-    (hΛ : ∀ f : C_c(X, ℝ), (∀ x, 0 ≤ f x ∧ f x ≤ 1) → Λ f ≤ C) :
-    IsFiniteMeasure (rieszMeasure Λ) := by
-  refine ⟨lt_of_le_of_lt ?_ (ENNReal.ofReal_lt_top (r := C))⟩
-  rw [isOpen_univ.measure_eq_iSup_isCompact]
-  refine iSup₂_le fun K _ ↦ iSup_le fun hK ↦ ?_
-  obtain ⟨f, hf1, -, hfc, hf01⟩ :=
-    exists_continuous_one_zero_of_isCompact hK isClosed_empty (Set.disjoint_empty K)
-  exact (rieszMeasure_le_of_eq_one Λ (f := ⟨f, hfc⟩) (fun x ↦ (hf01 x).1) hK
-    fun x hx ↦ hf1 hx).trans (ENNReal.ofReal_le_ofReal (hΛ ⟨f, hfc⟩ hf01))
-
-end RealRMK
 
 /-! ### Jordan decomposition of a bounded functional on `C_c(X, ℝ)` -/
 
@@ -187,6 +170,7 @@ variable {φ}
 instance (f : C_c(X, ℝ≥0)) : Nonempty {g : C_c(X, ℝ≥0) // g ≤ f} :=
   ⟨⟨0, fun _ ↦ zero_le⟩⟩
 
+/-- The supremum defining `posPartAux φ f` is bounded above. -/
 lemma bddAbove_posPartAux (hφ : ∀ (f : C_c(X, ℝ)) (c : ℝ), 0 ≤ c → (∀ x, |f x| ≤ c) → φ f ≤ C * c)
     (f : C_c(X, ℝ≥0)) :
     BddAbove (Set.range fun g : {g : C_c(X, ℝ≥0) // g ≤ f} ↦ (φ g.val.toReal).toNNReal) := by
@@ -217,6 +201,7 @@ lemma le_posPartAux {f g : C_c(X, ℝ≥0)} (hg : g ≤ f) :
 lemma apply_le_posPartAux {f g : C_c(X, ℝ≥0)} (hg : g ≤ f) : φ g.toReal ≤ posPartAux φ f :=
   (Real.le_coe_toNNReal _).trans (NNReal.coe_le_coe.mpr (le_posPartAux hφ hg))
 
+/-- `posPartAux φ` is additive. -/
 lemma posPartAux_add (f₁ f₂ : C_c(X, ℝ≥0)) :
     posPartAux φ (f₁ + f₂) = posPartAux φ f₁ + posPartAux φ f₂ := by
   apply le_antisymm
@@ -246,6 +231,7 @@ lemma posPartAux_add (f₁ f₂ : C_c(X, ℝ≥0)) :
     exact le_posPartAux hφ fun x ↦
       add_le_add ((hg₁'.trans g₁.property) x) ((hg₂'.trans g₂.property) x)
 
+/-- `posPartAux φ` is `ℝ≥0`-homogeneous. -/
 lemma posPartAux_smul (c : ℝ≥0) (f : C_c(X, ℝ≥0)) :
     posPartAux φ (c • f) = c * posPartAux φ f := by
   rcases eq_or_ne c 0 with rfl | hc
@@ -279,6 +265,7 @@ lemma toRealPositiveLinear_posPart_of_nonneg {f : C_c(X, ℝ)} (hf : 0 ≤ f) :
     toRealPositiveLinear (posPart hφ) f = posPart hφ f.nnrealPart := by
   simp [toRealPositiveLinear_apply, nnrealPart_neg_eq_zero_of_nonneg hf]
 
+/-- On nonnegative functions, `φ` is bounded by its positive part. -/
 lemma le_toRealPositiveLinear_posPart {f : C_c(X, ℝ)} (hf : 0 ≤ f) :
     φ f ≤ toRealPositiveLinear (posPart hφ) f := by
   rw [toRealPositiveLinear_posPart_of_nonneg hφ hf]
@@ -296,6 +283,7 @@ lemma toRealPositiveLinear_posPart_le_max {f : C_c(X, ℝ)} (hf : ∀ x, 0 ≤ f
     exact h₁.trans (hf x).2
   simpa using NNReal.coe_le_coe.mpr this
 
+/-- The positive part of `φ` is bounded by `2 * |C|` on functions with values in `[0, 1]`. -/
 lemma toRealPositiveLinear_posPart_le {f : C_c(X, ℝ)} (hf : ∀ x, 0 ≤ f x ∧ f x ≤ 1) :
     toRealPositiveLinear (posPart hφ) f ≤ 2 * |C| :=
   (toRealPositiveLinear_posPart_le_max hφ hf).trans <| by
@@ -311,6 +299,7 @@ lemma negPart_apply (f : C_c(X, ℝ)) :
     negPart hφ f = toRealPositiveLinear (posPart hφ) f - φ f :=
   rfl
 
+/-- The negative part of `φ` is bounded by `2 * |C|` on functions with values in `[0, 1]`. -/
 lemma negPart_le {f : C_c(X, ℝ)} (hf : ∀ x, 0 ≤ f x ∧ f x ≤ 1) : negPart hφ f ≤ 2 * |C| := by
   have h₁ := toRealPositiveLinear_posPart_le_max hφ hf
   have h₂ : -φ f ≤ C := by
@@ -336,7 +325,7 @@ variable (Φ : C₀(X, ℂ) →L[ℂ] ℂ)
 
 /-- The restriction of `Φ` to real compactly supported functions, as an `ℝ`-linear map. -/
 noncomputable def restrictReal : C_c(X, ℝ) →ₗ[ℝ] ℂ where
-  toFun u := Φ (.ofClass u : C₀(X, ℝ)).toComplex
+  toFun u := Φ u.toZeroAtInfty.toComplex
   map_add' u v := by
     rw [← map_add]
     congr 1
@@ -349,9 +338,10 @@ noncomputable def restrictReal : C_c(X, ℝ) →ₗ[ℝ] ℂ where
     simp
 
 lemma restrictReal_apply (u : C_c(X, ℝ)) :
-    restrictReal Φ u = Φ (.ofClass u : C₀(X, ℝ)).toComplex :=
+    restrictReal Φ u = Φ u.toZeroAtInfty.toComplex :=
   rfl
 
+/-- `restrictReal Φ` is bounded by `‖Φ‖` in the supremum norm. -/
 lemma norm_restrictReal_le (u : C_c(X, ℝ)) {c : ℝ} (hc : 0 ≤ c) (hu : ∀ x, |u x| ≤ c) :
     ‖restrictReal Φ u‖ ≤ ‖Φ‖ * c :=
   Φ.le_opNorm_of_le <| (ZeroAtInftyContinuousMap.norm_le hc).mpr fun x ↦ by simpa using hu x
@@ -393,6 +383,7 @@ instance : (posMeasure hφ).Regular := RealRMK.regular_rieszMeasure _
 
 instance : (negMeasure hφ).Regular := RealRMK.regular_rieszMeasure _
 
+/-- `φ` is integration against `posMeasure hφ - negMeasure hφ`. -/
 lemma integral_posMeasure_sub_integral_negMeasure (u : C_c(X, ℝ)) :
     ∫ x, u x ∂posMeasure hφ - ∫ x, u x ∂negMeasure hφ = φ u := by
   simp [posMeasure, negMeasure, negPart_apply]
@@ -434,6 +425,7 @@ lemma integrable_density : Integrable (density Φ) (baseMeasure Φ) := by
     Measure.integrable_toReal_rnDeriv.ofReal
   exact ((h _).sub (h _)).add (((h _).sub (h _)).const_mul I)
 
+/-- The density of `rieszMeasure Φ` with respect to `baseMeasure Φ` is bounded by `2`. -/
 lemma norm_density_le : ∀ᵐ x ∂baseMeasure Φ, ‖density Φ x‖ ≤ 2 := by
   filter_upwards [Measure.toReal_rnDeriv_mem_Icc_of_le (posMeasure_re_le Φ),
     Measure.toReal_rnDeriv_mem_Icc_of_le (negMeasure_re_le Φ),
@@ -453,9 +445,9 @@ lemma integrable_density_mul (f : C₀(X, ℂ)) :
 
 /-- On real compactly supported functions, `Φ` is integration against `density Φ`. -/
 lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
-    Φ (.ofClass u : C₀(X, ℝ)).toComplex = ∫ x, density Φ x * u x ∂baseMeasure Φ := by
+    Φ u.toZeroAtInfty.toComplex = ∫ x, density Φ x * u x ∂baseMeasure Φ := by
   have e :
-      Φ (.ofClass u : C₀(X, ℝ)).toComplex = (reFunctional Φ u : ℂ) + I * imFunctional Φ u := by
+      Φ u.toZeroAtInfty.toComplex = (reFunctional Φ u : ℂ) + I * imFunctional Φ u := by
     rw [mul_comm]; exact (re_add_im _).symm
   rw [e, ← integral_posMeasure_sub_integral_negMeasure (reFunctional_le Φ),
     ← integral_posMeasure_sub_integral_negMeasure (imFunctional_le Φ)]
@@ -463,7 +455,7 @@ lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
   set r : Measure X → X → ℂ := fun m x ↦ ((m.rnDeriv ν x).toReal : ℂ)
   have hint {m : Measure X} (h : m ≤ ν) : Integrable (fun x ↦ r m x * u x) ν :=
     have : IsFiniteMeasure m := isFiniteMeasure_of_le ν h
-    Measure.integrable_rnDeriv_mul_of_le h ((.ofClass u : C₀(X, ℝ)).toComplex.toBCF.integrable m)
+    Measure.integrable_rnDeriv_mul_of_le h (u.toZeroAtInfty.toComplex.toBCF.integrable m)
   set m₁ := posMeasure (reFunctional_le Φ)
   set m₂ := negMeasure (reFunctional_le Φ)
   set m₃ := posMeasure (imFunctional_le Φ)
@@ -488,17 +480,17 @@ lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
 
 /-- On compactly supported functions, `Φ` is integration against `density Φ`. -/
 lemma apply_eq_integral_of_compactlySupported (g : C_c(X, ℂ)) :
-    Φ (.ofClass g) = ∫ x, density Φ x * g x ∂baseMeasure Φ := by
+    Φ g.toZeroAtInfty = ∫ x, density Φ x * g x ∂baseMeasure Φ := by
   let u : C_c(X, ℝ) := ⟨⟨fun x ↦ (g x).re, by fun_prop⟩, g.hasCompactSupport.comp_left zero_re⟩
   let v : C_c(X, ℝ) := ⟨⟨fun x ↦ (g x).im, by fun_prop⟩, g.hasCompactSupport.comp_left zero_im⟩
-  have hg : (.ofClass g : C₀(X, ℂ)) =
-      (.ofClass u : C₀(X, ℝ)).toComplex + I • (.ofClass v : C₀(X, ℝ)).toComplex := by
+  have hg : g.toZeroAtInfty =
+      u.toZeroAtInfty.toComplex + I • v.toZeroAtInfty.toComplex := by
     ext x
     simp [u, v, mul_comm I, re_add_im]
   have hu : Integrable (fun x ↦ density Φ x * (u x : ℂ)) (baseMeasure Φ) :=
-    integrable_density_mul Φ (.ofClass u : C₀(X, ℝ)).toComplex
+    integrable_density_mul Φ u.toZeroAtInfty.toComplex
   have hv : Integrable (fun x ↦ density Φ x * (v x : ℂ)) (baseMeasure Φ) :=
-    integrable_density_mul Φ (.ofClass v : C₀(X, ℝ)).toComplex
+    integrable_density_mul Φ v.toZeroAtInfty.toComplex
   rw [hg, map_add, map_smul, apply_toComplex_eq_integral, apply_toComplex_eq_integral, smul_eq_mul,
     ← integral_const_mul, ← integral_add hu (hv.const_mul I)]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
@@ -521,7 +513,7 @@ theorem apply_eq_integral (f : C₀(X, ℂ)) : Φ f = ∫ x, density Φ x * f x 
     rw [← apply_eq_integral_of_compactlySupported, ← map_sub]
     exact Φ.le_opNorm_of_le ((ZeroAtInftyContinuousMap.norm_le hδ.le).mpr hg)
   have h₂ : ‖∫ x, density Φ x * g x ∂ν - ∫ x, density Φ x * f x ∂ν‖ ≤ K * δ := by
-    have hgi : Integrable (fun x ↦ density Φ x * g x) ν := integrable_density_mul Φ (.ofClass g)
+    have hgi : Integrable (fun x ↦ density Φ x * g x) ν := integrable_density_mul Φ g.toZeroAtInfty
     rw [← integral_sub hgi (integrable_density_mul Φ f), ← integral_mul_const]
     refine norm_integral_le_of_norm_le ((integrable_density Φ).norm.mul_const δ)
       (.of_forall fun x ↦ ?_)
@@ -539,21 +531,25 @@ theorem apply_eq_integral (f : C₀(X, ℂ)) : Φ f = ∫ x, density Φ x * f x 
 regular measure `baseMeasure Φ`. -/
 noncomputable def rieszMeasure : ComplexMeasure X := (baseMeasure Φ).withDensityᵥ (density Φ)
 
+/-- The variation of `rieszMeasure Φ` is `|density Φ| (baseMeasure Φ)`. -/
 lemma variation_rieszMeasure :
     (rieszMeasure Φ).variation = (baseMeasure Φ).withDensity fun x ↦ ‖density Φ x‖ₑ :=
   Measure.variation_withDensityᵥ (integrable_density Φ)
 
-/-- **Riesz–Markov–Kakutani representation theorem** (complex case, Rudin RCA 6.19): a bounded
-linear functional `Φ` on `C₀(X, ℂ)` is integration against the complex measure `rieszMeasure Φ`. -/
+/-- **Riesz–Markov–Kakutani representation theorem** (complex case, [rudin1987], Theorem 6.19):
+a bounded linear functional `Φ` on `C₀(X, ℂ)` is integration against the complex measure
+`rieszMeasure Φ`. -/
 theorem integral_rieszMeasure (f : C₀(X, ℂ)) : Φ f = ∫ᶜ x, f x ∂(rieszMeasure Φ) := by
   rw [apply_eq_integral, rieszMeasure,
     ComplexMeasure.integral_withDensityᵥ (f := f) (integrable_density Φ) (f.toBCF.integrable _)]
 
+/-- The total variation of `rieszMeasure Φ` is `∫ |density Φ| d(baseMeasure Φ)`. -/
 lemma variation_rieszMeasure_univ :
     (rieszMeasure Φ).variation Set.univ = .ofReal (∫ x, ‖density Φ x‖ ∂baseMeasure Φ) := by
   rw [variation_rieszMeasure, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ofReal_integral_norm_eq_lintegral_eNorm (integrable_density Φ)]
 
+/-- `‖Φ‖ ≤ ∫ |density Φ| d(baseMeasure Φ)`. -/
 lemma norm_le_integral_norm_density : ‖Φ‖ ≤ ∫ x, ‖density Φ x‖ ∂baseMeasure Φ := by
   refine Φ.opNorm_le_bound (integral_nonneg fun _ ↦ norm_nonneg _) fun f ↦ ?_
   rw [apply_eq_integral, ← integral_mul_const]
@@ -562,6 +558,7 @@ lemma norm_le_integral_norm_density : ‖Φ‖ ≤ ∫ x, ‖density Φ x‖ ∂
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (f.norm_coe_le_norm x) (norm_nonneg _)
 
+/-- `∫ |density Φ| d(baseMeasure Φ) ≤ ‖Φ‖`. -/
 lemma integral_norm_density_le [NormalSpace X] : ∫ x, ‖density Φ x‖ ∂baseMeasure Φ ≤ ‖Φ‖ := by
   set ν := baseMeasure Φ
   set d := density Φ
@@ -588,7 +585,7 @@ lemma integral_norm_density_le [NormalSpace X] : ∫ x, ‖density Φ x‖ ∂ba
     g_supp.comp_left unitBallRetraction_zero⟩
   have hg'i : Integrable (fun x ↦ g' x) ν :=
     g'.continuous.integrable_of_hasCompactSupport g'.hasCompactSupport
-  have hg'_int : Integrable (fun x ↦ d x * g' x) ν := integrable_density_mul Φ (.ofClass g')
+  have hg'_int : Integrable (fun x ↦ d x * g' x) ν := integrable_density_mul Φ g'.toZeroAtInfty
   have hsd_int : Integrable (fun x ↦ d x * (s x - g' x)) ν :=
     (hs_int.sub hg'i).bdd_mul (integrable_density Φ).aestronglyMeasurable (norm_density_le Φ)
   have key : ((∫ x, ‖d x‖ ∂ν : ℝ) : ℂ) = ∫ x, d x * g' x ∂ν + ∫ x, d x * (s x - g' x) ∂ν := by
@@ -618,7 +615,7 @@ lemma integral_norm_density_le [NormalSpace X] : ∫ x, ‖density Φ x‖ ∂ba
   rw [this]
   exact (norm_add_le _ _).trans (add_le_add h₁ h₂)
 
-/-- The total variation of `rieszMeasure Φ` is the norm of `Φ` (Rudin RCA 6.19).
+/-- The total variation of `rieszMeasure Φ` is the norm of `Φ` ([rudin1987], Theorem 6.19).
 
 The `NormalSpace` assumption is only needed because Mathlib's density of compactly supported
 continuous functions in `L¹` (`Integrable.exists_hasCompactSupport_integral_sub_le`) is currently
@@ -661,7 +658,7 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [N
 
 /-- Let `Φ` be a bounded linear functional on `C₀(X, ℂ)`. There exists a positive linear functional
 `Λ` on `C₀(X, ℝ)` such that `‖Φ f‖ ≤ Λ |f| ≤ ‖Φ‖ ‖f‖` for all `f : C₀(X, ℂ)` (part of the proof
-of [Rudin RCA 6.19]).
+of [rudin1987], Theorem 6.19).
 
 Here `Λ` is integration against the total variation of `rieszMeasure Φ` (for the Borel
 `σ`-algebra). -/

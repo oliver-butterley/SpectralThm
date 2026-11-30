@@ -15,6 +15,8 @@ import Mathlib.Topology.UrysohnsLemma
 
 ## Main definitions
 
+* `CompactlySupportedContinuousMap.toZeroAtInfty`: a compactly supported continuous function as a
+  continuous function vanishing at infinity.
 * `CompactlySupportedContinuousMap.normComp`: the pointwise norm `x ↦ ‖f x‖` of `f : C_c(α, β)`.
 
 ## Main results
@@ -32,6 +34,16 @@ namespace CompactlySupportedContinuousMap
 
 variable {α β : Type*} [TopologicalSpace α]
 
+/-- A compactly supported continuous function, seen as a continuous function vanishing at
+infinity. -/
+def toZeroAtInfty [TopologicalSpace β] [Zero β] (f : C_c(α, β)) : C₀(α, β) :=
+  .ofClass f
+
+@[simp]
+theorem coe_toZeroAtInfty [TopologicalSpace β] [Zero β] (f : C_c(α, β)) :
+    ⇑f.toZeroAtInfty = f :=
+  rfl
+
 /-- The pointwise norm `x ↦ ‖f x‖` of a compactly supported continuous function. -/
 noncomputable def normComp [SeminormedAddCommGroup β] (f : C_c(α, β)) : C_c(α, ℝ) where
   toFun x := ‖f x‖
@@ -47,6 +59,7 @@ theorem normComp_apply [SeminormedAddCommGroup β] (f : C_c(α, β)) (x : α) :
 theorem toReal_zero : (0 : C_c(α, ℝ≥0)).toReal = 0 := by
   ext; simp
 
+/-- The positive part of a nonnegative function is the function itself. -/
 theorem toReal_nnrealPart_of_nonneg {f : C_c(α, ℝ)} (hf : 0 ≤ f) : f.nnrealPart.toReal = f := by
   ext x; simpa using hf x
 

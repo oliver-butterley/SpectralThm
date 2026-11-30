@@ -31,6 +31,7 @@ variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The radial retraction of `E` onto its closed unit ball. -/
 noncomputable def unitBallRetraction (z : E) : E := (max 1 ‖z‖)⁻¹ • z
 
+/-- The radial retraction onto the closed unit ball is continuous. -/
 @[fun_prop]
 theorem continuous_unitBallRetraction : Continuous (unitBallRetraction (E := E)) :=
   ((continuous_const.max continuous_norm).inv₀ fun z ↦
@@ -40,14 +41,18 @@ theorem continuous_unitBallRetraction : Continuous (unitBallRetraction (E := E))
 theorem unitBallRetraction_zero : unitBallRetraction (0 : E) = 0 := by
   simp [unitBallRetraction]
 
+/-- The radial retraction is the identity on the closed unit ball. -/
 theorem unitBallRetraction_of_norm_le_one {z : E} (hz : ‖z‖ ≤ 1) : unitBallRetraction z = z := by
   rw [unitBallRetraction, max_eq_left hz, inv_one, one_smul]
 
+/-- The radial retraction takes values in the closed unit ball. -/
 theorem norm_unitBallRetraction_le (z : E) : ‖unitBallRetraction z‖ ≤ 1 := by
   have h : 0 < max 1 ‖z‖ := one_pos.trans_le (le_max_left _ _)
   rw [unitBallRetraction, norm_smul, norm_inv, Real.norm_of_nonneg h.le, inv_mul_le_one₀ h]
   exact le_max_right _ _
 
+/-- The radial retraction moves a point `z` at most twice as far as `z` is from any point `w`
+of the closed unit ball. -/
 theorem norm_unitBallRetraction_sub_le {z w : E} (hw : ‖w‖ ≤ 1) :
     ‖unitBallRetraction z - w‖ ≤ 2 * ‖z - w‖ := by
   rcases le_total ‖z‖ 1 with h | h

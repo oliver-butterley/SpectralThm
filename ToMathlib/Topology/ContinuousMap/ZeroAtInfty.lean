@@ -39,9 +39,11 @@ section Norm
 
 variable [SeminormedAddCommGroup β]
 
+/-- The values of `f : C₀(α, β)` are bounded by its norm. -/
 theorem norm_coe_le_norm (f : C₀(α, β)) (x : α) : ‖f x‖ ≤ ‖f‖ :=
   f.toBCF.norm_coe_le_norm x
 
+/-- `‖f‖ ≤ C` iff `‖f x‖ ≤ C` for all `x`, when `0 ≤ C`. -/
 theorem norm_le {f : C₀(α, β)} {C : ℝ} (hC : 0 ≤ C) : ‖f‖ ≤ C ↔ ∀ x, ‖f x‖ ≤ C :=
   f.toBCF.norm_le hC
 
@@ -88,6 +90,7 @@ open ZeroAtInftyContinuousMap.ContinuousMap
 
 variable {α β R : Type*} [TopologicalSpace α] [CompactSpace α] [SeminormedAddCommGroup β]
 
+/-- On a compact space, `ContinuousMap.liftZeroAtInfty` is an isometry. -/
 theorem isometry_liftZeroAtInfty : Isometry (liftZeroAtInfty : C(α, β) → C₀(α, β)) :=
   fun _ _ ↦ rfl
 

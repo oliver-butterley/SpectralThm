@@ -27,16 +27,19 @@ variable {𝕜₁ 𝕜₂ : Type*} [NormedField 𝕜₁] [NormedField 𝕜₂] {
   {E F : Type*} [AddCommGroup E] [TopologicalSpace E] [Module 𝕜₁ E]
   [AddCommGroup F] [TopologicalSpace F] [Module 𝕜₂ F] [IsTopologicalAddGroup F] {ι : Type*}
 
+/-- `ofCLM` commutes with finite sums. -/
 @[simp]
 lemma ofCLM_sum (s : Finset ι) (A : ι → E →SL[σ] F) :
     ofCLM (∑ i ∈ s, A i) = ∑ i ∈ s, ofCLM (A i) :=
   map_sum addEquiv.symm A s
 
+/-- `toCLM` commutes with finite sums. -/
 @[simp]
 lemma toCLM_sum (s : Finset ι) (A : ι → E →SWOT[σ] F) :
     toCLM (∑ i ∈ s, A i) = ∑ i ∈ s, toCLM (A i) :=
   map_sum addEquiv A s
 
+/-- A finite sum of operators is evaluated pointwise. -/
 @[simp]
 lemma sum_apply (s : Finset ι) (A : ι → E →SWOT[σ] F) (x : E) :
     (∑ i ∈ s, A i) x = ∑ i ∈ s, A i x := by
