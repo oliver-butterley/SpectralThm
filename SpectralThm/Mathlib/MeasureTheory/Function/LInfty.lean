@@ -89,7 +89,7 @@ def const : R →+ Lp R ∞ μ where
   map_add' _ _ := rfl
 
 @[simp]
-theorem const_val (c : R) : (const c : Lp R ∞ μ).1 = AEEqFun.const α c :=
+theorem const_val (c : R) : (const c : Lp R ∞ μ).val = AEEqFun.const α c :=
   rfl
 
 theorem coeFn_const (c : R) : const (μ := μ) c =ᵐ[μ] Function.const α c :=

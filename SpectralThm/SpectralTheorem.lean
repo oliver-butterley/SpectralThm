@@ -99,7 +99,7 @@ noncomputable def cfcInnerFunctional (x y : H) : C₀(spectrum ℂ a, ℂ) →L[
 
 @[simp]
 lemma cfcInnerFunctional_apply (x y : H) (f : C₀(spectrum ℂ a, ℂ)) :
-    ha.cfcInnerFunctional x y f = ⟪x, cfcHom ha (f : C(spectrum ℂ a, ℂ)) y⟫_ℂ := rfl
+    ha.cfcInnerFunctional x y f = ⟪x, cfcHom ha f.toContinuousMap y⟫_ℂ := rfl
 
 lemma norm_cfcInnerFunctional_le (x y : H) : ‖ha.cfcInnerFunctional x y‖ ≤ ‖x‖ * ‖y‖ :=
   LinearMap.mkContinuous_norm_le _ (by positivity) _
@@ -118,7 +118,7 @@ lemma integral_cfcMeasure (x y : H) (f : C(spectrum ℂ a, ℂ)) :
 lemma eq_cfcMeasure {x y : H} {μ : ComplexMeasure (spectrum ℂ a)}
     (h : ∀ f : C(spectrum ℂ a, ℂ), ∫ᶜ z, f z ∂μ = ⟪x, cfcHom ha f y⟫_ℂ) :
     μ = ha.cfcMeasure x y :=
-  ComplexRMK.rieszMeasure_unique (ha.cfcInnerFunctional x y) (fun f ↦ h f)
+  ComplexRMK.rieszMeasure_unique (ha.cfcInnerFunctional x y) (fun f ↦ h f.toContinuousMap)
     (fun f ↦ (ComplexRMK.integral_rieszMeasure _ f).symm)
 
 /-- `|∫ f dE_{x,y}| ≤ ‖x‖ ‖y‖ ‖f‖` for continuous `f`. -/

@@ -20,8 +20,6 @@ public import SpectralThm.Mathlib.MeasureTheory.Function.AEEqFun
 * `MeasureTheory.MemLp.toLp_star`: `MemLp.toLp` commutes with `star`.
 * `MeasureTheory.Lp.ae_norm_le_norm`: an element of `Lp E ∞ μ` is bounded almost everywhere by its
   norm.
-* `MeasureTheory.Lp.norm_le_of_ae_bound_top`: an almost everywhere bound on an element of
-  `Lp E ∞ μ` bounds its norm.
 * `MeasureTheory.Lp.exists_stronglyMeasurable_forall_norm_le_ae_eq`: every element of `Lp E ∞ μ`
   has a strongly measurable representative bounded *everywhere* by the norm of the class.
 -/
@@ -63,14 +61,8 @@ variable {E : Type*} [NormedAddCommGroup E]
 /-- An element of `Lp E ∞ μ` is bounded almost everywhere by its norm. -/
 theorem ae_norm_le_norm (f : Lp E ∞ μ) : ∀ᵐ x ∂μ, ‖f x‖ ≤ ‖f‖ := by
   filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with x hx
-  rw [← eLpNorm_exponent_top (Lp.aestronglyMeasurable f), ← Lp.enorm_def] at hx
-  exact enorm_le_iff_norm_le.mp hx
-
-/-- An almost everywhere bound on an element of `Lp E ∞ μ` bounds its norm. -/
-theorem norm_le_of_ae_bound_top {f : Lp E ∞ μ} {C : ℝ} (hC : 0 ≤ C)
-    (hfC : ∀ᵐ x ∂μ, ‖f x‖ ≤ C) : ‖f‖ ≤ C := by
-  rw [Lp.norm_def, eLpNorm_exponent_top (Lp.aestronglyMeasurable f)]
-  exact toReal_le_of_le_ofReal hC (eLpNormEssSup_le_of_ae_bound hfC)
+  rw [← eLpNorm_exponent_top (Lp.aestronglyMeasurable f), ← Lp.eNorm_def] at hx
+  exact eNorm_le_iff_norm_le.mp hx
 
 /-- Every element of `Lp E ∞ μ` has a strongly measurable representative which is bounded
 everywhere by the norm of the class. -/

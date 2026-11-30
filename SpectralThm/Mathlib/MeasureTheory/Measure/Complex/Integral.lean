@@ -63,8 +63,8 @@ namespace MeasureTheory
 lemma Integrable.mul_of_withDensity_enorm {X : Type*} {mX : MeasurableSpace X}
     {ν : Measure X} {k g : X → ℂ} (hk : AEStronglyMeasurable k ν)
     (hg : Integrable g (ν.withDensity fun x ↦ ‖k x‖ₑ)) : Integrable (fun x ↦ k x * g x) ν := by
-  simp_rw [enorm_eq_nnnorm] at hg
-  rw [integrable_withDensity_iff_integrable_smul₀ hk.nnnorm.aemeasurable] at hg
+  simp_rw [eNorm_eq_nnNorm] at hg
+  rw [integrable_withDensity_iff_integrable_smul₀ hk.nnNorm.aemeasurable] at hg
   have hs : AEStronglyMeasurable (fun x ↦ k x / (‖k x‖ : ℂ)) ν :=
     (hk.aemeasurable.div (Complex.measurable_ofReal.comp_aemeasurable
       hk.aemeasurable.norm)).aestronglyMeasurable
@@ -73,7 +73,7 @@ lemma Integrable.mul_of_withDensity_enorm {X : Type*} {mX : MeasurableSpace X}
   · rcases eq_or_ne (k x) 0 with h | h
     · simp [h]
     · have : (‖k x‖ : ℂ) ≠ 0 := by simpa using h
-      simp only [NNReal.smul_def, coe_nnnorm, Complex.real_smul]
+      simp only [NNReal.smul_def, coe_nnNorm, Complex.real_smul]
       field_simp
 
 end MeasureTheory

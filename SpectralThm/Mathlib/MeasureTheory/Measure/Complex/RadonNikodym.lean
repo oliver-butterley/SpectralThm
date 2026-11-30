@@ -107,7 +107,7 @@ theorem ae_norm_rnDeriv_variation_eq_one (μ : ComplexMeasure X) :
     at hDensity
   have henorm : (fun x ↦ ‖μ.rnDeriv μ.variation x‖ₑ) =ᵐ[μ.variation] 1 := by
     apply (MeasureTheory.withDensity_eq_iff_of_sigmaFinite
-      (ComplexMeasure.integrable_rnDeriv μ μ.variation).aestronglyMeasurable.enorm
+      (ComplexMeasure.integrable_rnDeriv μ μ.variation).aestronglyMeasurable.eNorm
       aemeasurable_const).mp
     simpa using hDensity
   filter_upwards [henorm] with x h
@@ -120,7 +120,7 @@ theorem integral_withDensityᵥ {ν : Measure X} {k : X → ℂ} (hk : Integrabl
     ∫ᶜ x, f x ∂(ν.withDensityᵥ k) = ∫ x, k x * f x ∂ν := by
   have hρ : (ν.withDensityᵥ k).variation = ν.withDensity fun x ↦ (‖k x‖₊ : ℝ≥0∞) :=
     Measure.variation_withDensityᵥ hk
-  have hkm : AEMeasurable (fun x ↦ ‖k x‖₊) ν := hk.aestronglyMeasurable.nnnorm.aemeasurable
+  have hkm : AEMeasurable (fun x ↦ ‖k x‖₊) ν := hk.aestronglyMeasurable.nnNorm.aemeasurable
   have hmul {g : X → ℂ} (hg : Integrable g (ν.withDensityᵥ k).variation) :
       Integrable (fun x ↦ k x * g x) ν := by
     rw [hρ] at hg

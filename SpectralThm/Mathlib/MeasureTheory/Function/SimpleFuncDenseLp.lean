@@ -71,7 +71,7 @@ set of positive measure. -/
 theorem eLpNorm_top_eq_iSup (s : SimpleFunc α E) :
     eLpNorm s ∞ μ = ⨆ (a) (_ : μ (s ⁻¹' {a}) ≠ 0), ‖a‖ₑ := by
   rw [eLpNorm_exponent_top s.aestronglyMeasurable]
-  refine le_antisymm (eLpNormEssSup_le_of_ae_enorm_bound ?_) (iSup₂_le fun a ha ↦ ?_)
+  refine le_antisymm (eLpNormEssSup_le_of_ae_eNorm_bound ?_) (iSup₂_le fun a ha ↦ ?_)
   · filter_upwards [s.ae_measure_preimage_singleton_ne_zero] with x hx
     exact le_iSup₂ (f := fun a (_ : μ (s ⁻¹' {a}) ≠ 0) ↦ ‖a‖ₑ) (s x) hx
   · refine le_of_not_gt fun hlt ↦ ha (measure_mono_null (fun x (hx : s x = a) ↦ ?_)
@@ -88,7 +88,8 @@ theorem exists_eLpNorm_top_eq (s : SimpleFunc α E) (hμ : μ ≠ 0) :
   have := ae_neBot.2 hμ
   obtain ⟨x, hx⟩ := (s.ae_measure_preimage_singleton_ne_zero (μ := μ)).exists
   have : Nonempty {a // μ (s ⁻¹' {a}) ≠ 0} := ⟨⟨s x, hx⟩⟩
-  obtain ⟨⟨a, ha⟩, h⟩ := exists_eq_ciSup_of_finite (f := fun a : {a // μ (s ⁻¹' {a}) ≠ 0} ↦ ‖a.1‖ₑ)
+  obtain ⟨⟨a, ha⟩, h⟩ :=
+    exists_eq_ciSup_of_finite (f := fun a : {a // μ (s ⁻¹' {a}) ≠ 0} ↦ ‖a.val‖ₑ)
   exact ⟨a, ha, by rw [s.eLpNorm_top_eq_iSup, iSup_subtype', h]⟩
 
 end SimpleFunc
@@ -117,11 +118,11 @@ namespace simpleFunc
 protected theorem dense_top : Dense (Lp.simpleFunc E ∞ μ : Set (Lp E ∞ μ)) :=
   Metric.dense_iff.2 fun f _ hr ↦
     have ⟨s, hs⟩ := exists_simpleFunc_norm_sub_lt f hr
-    ⟨_, by rwa [Metric.mem_ball', dist_eq_norm_sub], (s.toLp (s.memLp_top μ)).2⟩
+    ⟨_, by rwa [Metric.mem_ball', dist_eq_norm_sub], (s.toLp (s.memLp_top μ)).property⟩
 
 /-- If `E` is a proper space, the inclusion of simple functions in `Lp E ∞ μ` has dense range. -/
 protected theorem denseRange_top : DenseRange ((↑) : Lp.simpleFunc E ∞ μ → Lp E ∞ μ) :=
-  simpleFunc.dense_top.denseRange_val
+  simpleFunc.dense_top.denseRange_subtypeVal
 
 /-- If `E` is a proper space, the inclusion of simple functions in `Lp E ∞ μ` is a dense
 embedding. -/

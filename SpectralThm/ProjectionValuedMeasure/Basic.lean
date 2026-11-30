@@ -331,10 +331,10 @@ lemma norm_inner_apply_le (w : Set X) (x y : H) : ‖⟪x, E w y⟫_ℂ‖ ≤ �
 /-- `|E_{x,y}| ≤ ½ (E_{x,x} + E_{y,y})`. -/
 lemma variation_complexMeasure_le (x y : H) :
     (E.complexMeasure x y).variation ≤ (2 : ℝ≥0∞)⁻¹ • (E.measureOf x + E.measureOf y) := by
-  refine VectorMeasure.variation_le_of_forall_enorm_le fun w hw ↦ ?_
+  refine VectorMeasure.variation_le_of_forall_eNorm_le fun w hw ↦ ?_
   have key : ‖⟪x, E w y⟫_ℂ‖ ≤ (‖E w x‖ ^ 2 + ‖E w y‖ ^ 2) / 2 :=
     (E.norm_inner_apply_le w x y).trans (by nlinarith [sq_nonneg (‖E w x‖ - ‖E w y‖)])
-  simp only [complexMeasure_apply, Measure.smul_apply, Measure.add_apply,
+  simp only [complexMeasure_apply, _root_.smul_apply, _root_.add_apply,
     E.measureOf_apply _ hw, smul_eq_mul]
   rw [← ofReal_norm, ← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine (ENNReal.ofReal_le_ofReal key).trans_eq ?_
@@ -353,7 +353,7 @@ lemma variation_complexMeasure_univ_le (x y : H) :
   have hbound (u v : H) :
       (E.complexMeasure u v).variation Set.univ ≤ ENNReal.ofReal ((‖u‖ ^ 2 + ‖v‖ ^ 2) / 2) := by
     refine (Measure.le_iff'.1 (E.variation_complexMeasure_le u v) _).trans_eq ?_
-    rw [Measure.smul_apply, Measure.add_apply, measureOf_univ, measureOf_univ, smul_eq_mul,
+    rw [_root_.smul_apply, _root_.add_apply, measureOf_univ, measureOf_univ, smul_eq_mul,
       ← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _),
       ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_add (by positivity) (by positivity),
       div_eq_inv_mul, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_inv_of_pos two_pos,

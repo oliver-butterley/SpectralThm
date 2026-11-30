@@ -101,7 +101,7 @@ private lemma norm_extend_val_le {S : Set ℂ} [CompactSpace S] (k : C(S, ℂ)) 
 private lemma memLp_extend_val (k : C(spectrum ℂ (ha.bfc f), ℂ)) :
     MemLp (fun z : spectrum ℂ a ↦ extend Subtype.val k 0 (f z)) ∞ ha.spectralMeasure.measure := by
   refine memLp_top_of_bound ?_ ‖k‖ (ae_of_all _ fun _ ↦ norm_extend_val_le k _)
-  exact (((MeasurableEmbedding.subtype_coe (spectrum.isClosed _).measurableSet).measurable_extend
+  exact (((MeasurableEmbedding.subtypeVal (spectrum.isClosed ℂ _).measurableSet).measurable_extend
     k.continuous.measurable measurable_const).comp_aemeasurable
     hf.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
 
@@ -189,7 +189,7 @@ theorem bfc_comp (hf : Measurable f) {C : ℝ} (hC : ∀ z ∈ spectrum ℂ a, �
   · intro k k₀ C' hk hk₀ hkC hlim x y
     have hmem := ha.ae_mem_spectrum_bfc hfL
     have hk₀L : MemLp (fun z : spectrum ℂ a ↦ k₀ (f z)) ∞ ha.spectralMeasure.measure := by
-      refine memLp_top_of_bound ((hk₀.comp hf).comp measurable_subtype_coe).aestronglyMeasurable
+      refine memLp_top_of_bound ((hk₀.comp hf).comp measurable_subtypeVal).aestronglyMeasurable
         C' ?_
       filter_upwards [hmem] with z hz
       exact le_of_tendsto' (hlim (f z) hz).norm fun n ↦ hkC n _

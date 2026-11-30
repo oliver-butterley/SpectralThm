@@ -141,9 +141,9 @@ theorem rieszMeasure_unique {μ₁ μ₂ : ComplexMeasure X} [(μ₁ - μ₂).va
     (h₂ : ∀ f : C₀(X, ℂ), ∫ᶜ x, f x ∂μ₂ = Φ f) :
     μ₁ = μ₂ := by
   refine eq_of_sub_eq_zero (ComplexMeasure.eq_zero_of_forall_integral_eq_zero fun f ↦ ?_)
-  have hf (ν : ComplexMeasure X) : ν.Integrable f := (f : C₀(X, ℂ)).toBCF.integrable _
+  have hf (ν : ComplexMeasure X) : ν.Integrable f := (.ofClass f : C₀(X, ℂ)).toBCF.integrable _
   rw [VectorMeasure.integral_sub_vectorMeasure (hf μ₁) (hf μ₂)]
-  exact sub_eq_zero.mpr ((h₁ f).trans (h₂ f).symm)
+  exact sub_eq_zero.mpr ((h₁ (.ofClass f)).trans (h₂ (.ofClass f)).symm)
 
 end ComplexRMK
 
@@ -180,7 +180,7 @@ variable (φ : C_c(X, ℝ) →ₗ[ℝ] ℝ) {C : ℝ}
 /-- The function underlying the positive part `posPart` of `φ`:
 `f ↦ sup {(φ g)⁺ : g ∈ C_c(X, ℝ≥0), g ≤ f}`. -/
 noncomputable def posPartAux (f : C_c(X, ℝ≥0)) : ℝ≥0 :=
-  ⨆ g : {g : C_c(X, ℝ≥0) // g ≤ f}, (φ g.1.toReal).toNNReal
+  ⨆ g : {g : C_c(X, ℝ≥0) // g ≤ f}, (φ g.val.toReal).toNNReal
 
 variable {φ}
 
@@ -189,7 +189,7 @@ instance (f : C_c(X, ℝ≥0)) : Nonempty {g : C_c(X, ℝ≥0) // g ≤ f} :=
 
 lemma bddAbove_posPartAux (hφ : ∀ (f : C_c(X, ℝ)) (c : ℝ), 0 ≤ c → (∀ x, |f x| ≤ c) → φ f ≤ C * c)
     (f : C_c(X, ℝ≥0)) :
-    BddAbove (Set.range fun g : {g : C_c(X, ℝ≥0) // g ≤ f} ↦ (φ g.1.toReal).toNNReal) := by
+    BddAbove (Set.range fun g : {g : C_c(X, ℝ≥0) // g ≤ f} ↦ (φ g.val.toReal).toNNReal) := by
   obtain ⟨c, hc⟩ := f.toReal.continuous.bounded_above_of_compact_support f.toReal.hasCompactSupport
   refine ⟨(C * max c 0).toNNReal, ?_⟩
   rintro _ ⟨⟨g, hg⟩, rfl⟩
@@ -199,7 +199,7 @@ lemma bddAbove_posPartAux (hφ : ∀ (f : C_c(X, ℝ)) (c : ℝ), 0 ≤ c → (�
 
 lemma posPartAux_le {f : C_c(X, ℝ≥0)} {a : ℝ≥0}
     (h : ∀ g : C_c(X, ℝ≥0), g ≤ f → (φ g.toReal).toNNReal ≤ a) : posPartAux φ f ≤ a :=
-  ciSup_le fun g ↦ h g.1 g.2
+  ciSup_le fun g ↦ h g.val g.property
 
 lemma exists_le_toNNReal_eq (g : C_c(X, ℝ≥0)) :
     ∃ g' ≤ g, (φ g.toReal).toNNReal = (φ g'.toReal).toNNReal ∧ 0 ≤ φ g'.toReal := by
@@ -240,10 +240,11 @@ lemma posPartAux_add (f₁ f₂ : C_c(X, ℝ≥0)) :
       NNReal.coe_iSup]
     refine ciSup_add_ciSup_le fun g₁ g₂ ↦ ?_
     rw [← NNReal.coe_add, NNReal.coe_le_coe]
-    obtain ⟨g₁', hg₁', h₁, h₁'⟩ := exists_le_toNNReal_eq (φ := φ) g₁.1
-    obtain ⟨g₂', hg₂', h₂, h₂'⟩ := exists_le_toNNReal_eq (φ := φ) g₂.1
+    obtain ⟨g₁', hg₁', h₁, h₁'⟩ := exists_le_toNNReal_eq (φ := φ) g₁.val
+    obtain ⟨g₂', hg₂', h₂, h₂'⟩ := exists_le_toNNReal_eq (φ := φ) g₂.val
     rw [h₁, h₂, ← Real.toNNReal_add h₁' h₂', ← map_add, ← toReal_add]
-    exact le_posPartAux hφ fun x ↦ add_le_add ((hg₁'.trans g₁.2) x) ((hg₂'.trans g₂.2) x)
+    exact le_posPartAux hφ fun x ↦
+      add_le_add ((hg₁'.trans g₁.property) x) ((hg₂'.trans g₂.property) x)
 
 lemma posPartAux_smul (c : ℝ≥0) (f : C_c(X, ℝ≥0)) :
     posPartAux φ (c • f) = c * posPartAux φ f := by
@@ -265,7 +266,7 @@ lemma posPartAux_smul (c : ℝ≥0) (f : C_c(X, ℝ≥0)) :
     rw [← Real.toNNReal_coe (r := c), ← Real.toNNReal_mul NNReal.zero_le_coe, ← smul_eq_mul,
       ← map_smul, ← NNReal.smul_def, ← toReal_smul]
     exact le_posPartAux hφ fun x ↦ by
-      simpa using mul_le_mul_of_nonneg_left (g.2 x) (zero_le (a := c))
+      simpa using mul_le_mul_of_nonneg_left (g.property x) (zero_le (a := c))
 
 /-- The positive part of a bounded real linear functional `φ` on `C_c(X, ℝ)`, as an `ℝ≥0`-linear
 functional on `C_c(X, ℝ≥0)`: `f ↦ sup {φ g : 0 ≤ g ≤ f}`. -/
@@ -335,7 +336,7 @@ variable (Φ : C₀(X, ℂ) →L[ℂ] ℂ)
 
 /-- The restriction of `Φ` to real compactly supported functions, as an `ℝ`-linear map. -/
 noncomputable def restrictReal : C_c(X, ℝ) →ₗ[ℝ] ℂ where
-  toFun u := Φ (u : C₀(X, ℝ)).toComplex
+  toFun u := Φ (.ofClass u : C₀(X, ℝ)).toComplex
   map_add' u v := by
     rw [← map_add]
     congr 1
@@ -347,7 +348,8 @@ noncomputable def restrictReal : C_c(X, ℝ) →ₗ[ℝ] ℂ where
     ext x
     simp
 
-lemma restrictReal_apply (u : C_c(X, ℝ)) : restrictReal Φ u = Φ (u : C₀(X, ℝ)).toComplex :=
+lemma restrictReal_apply (u : C_c(X, ℝ)) :
+    restrictReal Φ u = Φ (.ofClass u : C₀(X, ℝ)).toComplex :=
   rfl
 
 lemma norm_restrictReal_le (u : C_c(X, ℝ)) {c : ℝ} (hc : 0 ≤ c) (hu : ∀ x, |u x| ≤ c) :
@@ -451,8 +453,9 @@ lemma integrable_density_mul (f : C₀(X, ℂ)) :
 
 /-- On real compactly supported functions, `Φ` is integration against `density Φ`. -/
 lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
-    Φ (u : C₀(X, ℝ)).toComplex = ∫ x, density Φ x * u x ∂baseMeasure Φ := by
-  have e : Φ (u : C₀(X, ℝ)).toComplex = (reFunctional Φ u : ℂ) + I * imFunctional Φ u := by
+    Φ (.ofClass u : C₀(X, ℝ)).toComplex = ∫ x, density Φ x * u x ∂baseMeasure Φ := by
+  have e :
+      Φ (.ofClass u : C₀(X, ℝ)).toComplex = (reFunctional Φ u : ℂ) + I * imFunctional Φ u := by
     rw [mul_comm]; exact (re_add_im _).symm
   rw [e, ← integral_posMeasure_sub_integral_negMeasure (reFunctional_le Φ),
     ← integral_posMeasure_sub_integral_negMeasure (imFunctional_le Φ)]
@@ -460,7 +463,7 @@ lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
   set r : Measure X → X → ℂ := fun m x ↦ ((m.rnDeriv ν x).toReal : ℂ)
   have hint {m : Measure X} (h : m ≤ ν) : Integrable (fun x ↦ r m x * u x) ν :=
     have : IsFiniteMeasure m := isFiniteMeasure_of_le ν h
-    Measure.integrable_rnDeriv_mul_of_le h ((u : C₀(X, ℝ)).toComplex.toBCF.integrable m)
+    Measure.integrable_rnDeriv_mul_of_le h ((.ofClass u : C₀(X, ℝ)).toComplex.toBCF.integrable m)
   set m₁ := posMeasure (reFunctional_le Φ)
   set m₂ := negMeasure (reFunctional_le Φ)
   set m₃ := posMeasure (imFunctional_le Φ)
@@ -485,16 +488,17 @@ lemma apply_toComplex_eq_integral (u : C_c(X, ℝ)) :
 
 /-- On compactly supported functions, `Φ` is integration against `density Φ`. -/
 lemma apply_eq_integral_of_compactlySupported (g : C_c(X, ℂ)) :
-    Φ g = ∫ x, density Φ x * g x ∂baseMeasure Φ := by
+    Φ (.ofClass g) = ∫ x, density Φ x * g x ∂baseMeasure Φ := by
   let u : C_c(X, ℝ) := ⟨⟨fun x ↦ (g x).re, by fun_prop⟩, g.hasCompactSupport.comp_left zero_re⟩
   let v : C_c(X, ℝ) := ⟨⟨fun x ↦ (g x).im, by fun_prop⟩, g.hasCompactSupport.comp_left zero_im⟩
-  have hg : (g : C₀(X, ℂ)) = (u : C₀(X, ℝ)).toComplex + I • (v : C₀(X, ℝ)).toComplex := by
+  have hg : (.ofClass g : C₀(X, ℂ)) =
+      (.ofClass u : C₀(X, ℝ)).toComplex + I • (.ofClass v : C₀(X, ℝ)).toComplex := by
     ext x
     simp [u, v, mul_comm I, re_add_im]
   have hu : Integrable (fun x ↦ density Φ x * (u x : ℂ)) (baseMeasure Φ) :=
-    integrable_density_mul Φ (u : C₀(X, ℝ)).toComplex
+    integrable_density_mul Φ (.ofClass u : C₀(X, ℝ)).toComplex
   have hv : Integrable (fun x ↦ density Φ x * (v x : ℂ)) (baseMeasure Φ) :=
-    integrable_density_mul Φ (v : C₀(X, ℝ)).toComplex
+    integrable_density_mul Φ (.ofClass v : C₀(X, ℝ)).toComplex
   rw [hg, map_add, map_smul, apply_toComplex_eq_integral, apply_toComplex_eq_integral, smul_eq_mul,
     ← integral_const_mul, ← integral_add hu (hv.const_mul I)]
   refine integral_congr_ae (.of_forall fun x ↦ ?_)
@@ -517,7 +521,7 @@ theorem apply_eq_integral (f : C₀(X, ℂ)) : Φ f = ∫ x, density Φ x * f x 
     rw [← apply_eq_integral_of_compactlySupported, ← map_sub]
     exact Φ.le_opNorm_of_le ((ZeroAtInftyContinuousMap.norm_le hδ.le).mpr hg)
   have h₂ : ‖∫ x, density Φ x * g x ∂ν - ∫ x, density Φ x * f x ∂ν‖ ≤ K * δ := by
-    have hgi : Integrable (fun x ↦ density Φ x * g x) ν := integrable_density_mul Φ g
+    have hgi : Integrable (fun x ↦ density Φ x * g x) ν := integrable_density_mul Φ (.ofClass g)
     rw [← integral_sub hgi (integrable_density_mul Φ f), ← integral_mul_const]
     refine norm_integral_le_of_norm_le ((integrable_density Φ).norm.mul_const δ)
       (.of_forall fun x ↦ ?_)
@@ -548,7 +552,7 @@ theorem integral_rieszMeasure (f : C₀(X, ℂ)) : Φ f = ∫ᶜ x, f x ∂(ries
 lemma variation_rieszMeasure_univ :
     (rieszMeasure Φ).variation Set.univ = .ofReal (∫ x, ‖density Φ x‖ ∂baseMeasure Φ) := by
   rw [variation_rieszMeasure, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ofReal_integral_norm_eq_lintegral_enorm (integrable_density Φ)]
+    ofReal_integral_norm_eq_lintegral_eNorm (integrable_density Φ)]
 
 lemma norm_le_integral_norm_density : ‖Φ‖ ≤ ∫ x, ‖density Φ x‖ ∂baseMeasure Φ := by
   refine Φ.opNorm_le_bound (integral_nonneg fun _ ↦ norm_nonneg _) fun f ↦ ?_
@@ -584,7 +588,7 @@ lemma integral_norm_density_le [NormalSpace X] : ∫ x, ‖density Φ x‖ ∂ba
     g_supp.comp_left unitBallRetraction_zero⟩
   have hg'i : Integrable (fun x ↦ g' x) ν :=
     g'.continuous.integrable_of_hasCompactSupport g'.hasCompactSupport
-  have hg'_int : Integrable (fun x ↦ d x * g' x) ν := integrable_density_mul Φ g'
+  have hg'_int : Integrable (fun x ↦ d x * g' x) ν := integrable_density_mul Φ (.ofClass g')
   have hsd_int : Integrable (fun x ↦ d x * (s x - g' x)) ν :=
     (hs_int.sub hg'i).bdd_mul (integrable_density Φ).aestronglyMeasurable (norm_density_le Φ)
   have key : ((∫ x, ‖d x‖ ∂ν : ℝ) : ℂ) = ∫ x, d x * g' x ∂ν + ∫ x, d x * (s x - g' x) ∂ν := by
