@@ -56,8 +56,8 @@ lemma conj_conj : μ.conj.conj = μ := by
 @[simp]
 lemma variation_conj : μ.conj.variation = μ.variation := by
   have h (ν : ComplexMeasure X) : ν.conj.variation ≤ ν.variation :=
-    VectorMeasure.variation_le_of_forall_enorm_le fun s _ ↦ by
-      simpa using ν.enorm_measure_le_variation s
+    VectorMeasure.variation_le_of_forall_eNorm_le fun s _ ↦ by
+      simpa using ν.eNorm_measure_le_variation s
   exact le_antisymm (h μ) (by simpa using h μ.conj)
 
 variable {μ} in
@@ -120,7 +120,7 @@ theorem integral_withDensity (hf : μ.Integrable f)
     ∫ᶜ x, g x ∂(μ.withDensity f (mul ℝ ℂ)) = ∫ᶜ x, g x * f x ∂μ := by
   set ν := μ.withDensity f (mul ℝ ℂ)
   have hfm : AEMeasurable (fun x ↦ ‖f x‖₊) μ.variation :=
-    hf.aestronglyMeasurable.nnnorm.aemeasurable
+    hf.aestronglyMeasurable.nnNorm.aemeasurable
   have hρ : ν.variation = μ.variation.withDensity fun x ↦ (‖f x‖₊ : ℝ≥0∞) :=
     variation_withDensity hf
   have hmul {g : X → ℂ} (hg : ν.Integrable g) : μ.Integrable fun x ↦ g x * f x :=

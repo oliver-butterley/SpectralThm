@@ -22,7 +22,7 @@ extended norm, and `|μ - ν|(X)` an extended distance, on vector measures.
 
 * `MeasureTheory.VectorMeasure.variation_univ_eq_zero`: `|μ|(X) = 0 ↔ μ = 0`.
 * `MeasureTheory.VectorMeasure.edist_eq_variation_sub`: `edist μ ν = |μ - ν|(X)`.
-* `MeasureTheory.VectorMeasure.enorm_eq_variation`: `‖μ‖ₑ = |μ|(X)`.
+* `MeasureTheory.VectorMeasure.eNorm_eq_variation`: `‖μ‖ₑ = |μ|(X)`.
 
 ## References
 
@@ -60,15 +60,15 @@ lemma edist_eq_variation_sub (μ ν : VectorMeasure X V) :
 
 /-- The total variation norm `‖μ‖ₑ = |μ|(X)` on vector measures. -/
 noncomputable instance instENormedAddCommMonoid : ENormedAddCommMonoid (VectorMeasure X V) where
-  enorm μ := μ.variation Set.univ
-  continuous_enorm := by
+  eNorm μ := μ.variation Set.univ
+  continuous_eNorm := by
     have : Continuous fun μ : VectorMeasure X V ↦ edist μ 0 := continuous_id.edist continuous_const
     simpa [edist_eq_variation_sub] using this
-  enorm_zero := by simp
-  enorm_add_le μ ν := by simpa using variation_add_le (μ := μ) (ν := ν) Set.univ
-  enorm_eq_zero _ := variation_univ_eq_zero
+  eNorm_zero := by simp
+  eNorm_add_le μ ν := by simpa using variation_add_le (μ := μ) (ν := ν) Set.univ
+  eNorm_eq_zero _ := variation_univ_eq_zero
 
-lemma enorm_eq_variation (μ : VectorMeasure X V) : ‖μ‖ₑ = μ.variation Set.univ :=
+lemma eNorm_eq_variation (μ : VectorMeasure X V) : ‖μ‖ₑ = μ.variation Set.univ :=
   rfl
 
 end MeasureTheory.VectorMeasure

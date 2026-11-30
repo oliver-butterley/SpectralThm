@@ -49,9 +49,9 @@ lemma variation_toComplexMeasure : μ.toComplexMeasure.variation = μ := by
   have h {s : Set X} (hs : MeasurableSet s) : ‖μ.toComplexMeasure s‖ₑ = μ s := by
     rw [toComplexMeasure_apply μ hs, ← ofReal_norm, Complex.norm_real,
       Real.norm_of_nonneg measureReal_nonneg, ofReal_measureReal]
-  refine le_antisymm (VectorMeasure.variation_le_of_forall_enorm_le fun s hs ↦ (h hs).le)
+  refine le_antisymm (VectorMeasure.variation_le_of_forall_eNorm_le fun s hs ↦ (h hs).le)
     (Measure.le_iff.2 fun s hs ↦ (h hs).symm.le.trans
-      (μ.toComplexMeasure.enorm_measure_le_variation s))
+      (μ.toComplexMeasure.eNorm_measure_le_variation s))
 
 /-- Integrating against a finite measure seen as a complex measure is the Bochner integral. -/
 @[simp]
@@ -101,7 +101,7 @@ lemma integral_smul_measure (c : ℂ) (μ : ComplexMeasure X) (f : X → ℂ) :
     rw [dist_eq_norm, dist_eq_norm, ← VectorMeasure.integral_sub (hint.2 (L1.integrable_coeFn g))
       (hint.2 (L1.integrable_coeFn h)), L1.norm_eq_integral_norm]
     refine (norm_integral_le_integral_norm (c • μ) _).trans_eq ?_
-    rw [hvar, integral_smul_nnreal_measure, NNReal.smul_def, smul_eq_mul, coe_nnnorm]
+    rw [hvar, integral_smul_nnreal_measure, NNReal.smul_def, smul_eq_mul, coe_nnNorm]
     congr 1
     exact integral_congr_ae ((Lp.coeFn_sub g h).mono fun x hx ↦ congrArg norm hx.symm)
   · intro f g hfg _ hPf

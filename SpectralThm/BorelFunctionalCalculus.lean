@@ -103,8 +103,8 @@ lemma bfc_of_not_memLp (hf : ¬MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spe
 /-- A function which is measurable and bounded on `σ(a)` is in `L^∞(E)`. -/
 lemma memLp_of_bound (hf : Measurable f) {C : ℝ} (hC : ∀ z ∈ spectrum ℂ a, ‖f z‖ ≤ C) :
     MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure :=
-  memLp_top_of_bound (hf.comp measurable_subtype_coe).aestronglyMeasurable C
-    (ae_of_all _ fun z ↦ hC z z.2)
+  memLp_top_of_bound (hf.comp measurable_subtypeVal).aestronglyMeasurable C
+    (ae_of_all _ fun z ↦ hC z z.property)
 
 /-- A function which is continuous on `σ(a)` is in `L^∞(E)`. -/
 lemma memLp_of_continuousOn (hf : ContinuousOn f (spectrum ℂ a)) :
@@ -120,7 +120,7 @@ lemma bfc_congr_ae
   · rw [ha.bfc_of_not_memLp hf, ha.bfc_of_not_memLp fun hg ↦ hf (hg.ae_eq h.symm)]
 
 lemma bfc_congr (h : Set.EqOn f g (spectrum ℂ a)) : ha.bfc f = ha.bfc g :=
-  ha.bfc_congr_ae (ae_of_all _ fun z ↦ h z.2)
+  ha.bfc_congr_ae (ae_of_all _ fun z ↦ h z.property)
 
 /-- The Borel functional calculus extends the continuous functional calculus (Rudin 12.22 (a)). -/
 theorem bfc_eq_cfc (hf : ContinuousOn f (spectrum ℂ a)) : ha.bfc f = cfc f a := by
@@ -260,14 +260,14 @@ lemma norm_bfc_le {C : ℝ} (hC₀ : 0 ≤ C) (hC : ∀ z ∈ spectrum ℂ a, �
     refine Lp.norm_le_of_ae_bound_top hC₀ ?_
     filter_upwards [hf.coeFn_toLp] with z hz
     rw [hz]
-    exact hC z z.2
+    exact hC z z.property
   · rwa [ha.bfc_of_not_memLp hf, norm_zero]
 
 /-- The indicator function of a measurable set `s` gives the spectral projection `E(s ∩ σ(a))`. -/
 @[simp]
 theorem bfc_indicator {s : Set ℂ} (hs : MeasurableSet s) :
     ha.bfc (s.indicator 1) = ha.spectralMeasure (Subtype.val ⁻¹' s) := by
-  let F := (SimpleFunc.const (spectrum ℂ a) (1 : ℂ)).piecewise _ (measurable_subtype_coe hs)
+  let F := (SimpleFunc.const (spectrum ℂ a) (1 : ℂ)).piecewise _ (measurable_subtypeVal hs)
     (SimpleFunc.const _ 0)
   rw [ha.bfc_eq_integral_of_eq (F.memLp_top _) ?_, ProjectionValuedMeasure.integral_toLp,
     ProjectionValuedMeasure.simpleIntegral_indicator]
@@ -321,8 +321,8 @@ theorem tendsto_bfc_apply {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated] 
     {C : ℝ} (hC : ∀ᶠ i in l, ∀ z ∈ spectrum ℂ a, ‖f i z‖ ≤ C)
     (hlim : ∀ z ∈ spectrum ℂ a, Tendsto (f · z) l (𝓝 (g z))) (x : H) :
     Tendsto (fun i ↦ ha.bfc (f i) x) l (𝓝 (ha.bfc g x)) :=
-  ha.tendsto_bfc_apply_of_ae hf hg (hC.mono fun _ hi ↦ ae_of_all _ fun z ↦ hi z z.2)
-    (ae_of_all _ fun z ↦ hlim z z.2) x
+  ha.tendsto_bfc_apply_of_ae hf hg (hC.mono fun _ hi ↦ ae_of_all _ fun z ↦ hi z z.property)
+    (ae_of_all _ fun z ↦ hlim z z.property) x
 
 /-- The bounded convergence theorem as convergence in `H →Lₚₜ[ℂ] H`, the space of operators with
 the topology of pointwise convergence (the strong operator topology). -/
@@ -357,7 +357,7 @@ lemma bfc_nonneg (hf : ∀ z ∈ spectrum ℂ a, 0 ≤ f z) : 0 ≤ ha.bfc f := 
     refine ((memLp_top_const (1 : ℂ)).add hfm).of_le ?_ (ae_of_all _ fun z ↦ ?_)
     · exact (by fun_prop : Continuous fun w : ℂ ↦ (Real.sqrt w.re : ℂ)).comp_aestronglyMeasurable
         hfm.aestronglyMeasurable
-    · have h0 := hf z z.2
+    · have h0 := hf z z.property
       rw [Pi.add_apply, ← Complex.re_eq_norm.2 (add_nonneg zero_le_one h0), Complex.norm_real,
         Real.norm_of_nonneg (Real.sqrt_nonneg _), Complex.add_re, Complex.one_re]
       nlinarith [Real.sq_sqrt (Complex.nonneg_iff.1 h0).1, Real.sqrt_nonneg (f z).re]
@@ -412,7 +412,7 @@ theorem eq_bfc {Φ : (ℂ → ℂ) → H →L[ℂ] H}
       ∀ x y, Tendsto (fun n ↦ ⟪x, Φ (f n) y⟫_ℂ) atTop (𝓝 ⟪x, Φ g y⟫_ℂ))
     (hf : Measurable f) {C : ℝ} (hC : ∀ z ∈ spectrum ℂ a, ‖f z‖ ≤ C) :
     Φ f = ha.bfc f := by
-  have hσ : IsClosed (spectrum ℂ a) := spectrum.isClosed a
+  have hσ : IsClosed (spectrum ℂ a) := spectrum.isClosed ℂ a
   -- `Φ f` only depends on the values of `f` on `σ(a)`.
   have hloc {F G : ℂ → ℂ} (hF : Measurable F) (hFC : ∃ C, ∀ z, ‖F z‖ ≤ C) (hG : Measurable G)
       (h : Set.EqOn F G (spectrum ℂ a)) : Φ F = Φ G := by
@@ -426,13 +426,14 @@ theorem eq_bfc {Φ : (ℂ → ℂ) → H →L[ℂ] H}
   have ext_apply (g : spectrum ℂ a → ℂ) (z : ℂ) (hz : z ∈ spectrum ℂ a) : ext g z = g ⟨z, hz⟩ :=
     Subtype.val_injective.extend_apply _ _ (⟨z, hz⟩ : spectrum ℂ a)
   have ext_meas {g : spectrum ℂ a → ℂ} (hg : Measurable g) : Measurable (ext g) :=
-    (MeasurableEmbedding.subtype_coe hσ.measurableSet).measurable_extend hg measurable_const
+    (MeasurableEmbedding.subtypeVal hσ.measurableSet).measurable_extend hg measurable_const
   have norm_ext_le {g : spectrum ℂ a → ℂ} {C : ℝ} (hC : ∀ z, ‖g z‖ ≤ C) (z : ℂ) :
       ‖ext g z‖ ≤ max C 0 := by
     by_cases hz : z ∈ spectrum ℂ a
     · rw [ext_apply g z hz]
       exact (hC _).trans (le_max_left _ _)
-    · have h0 : ext g z = 0 := Function.extend_apply' g (0 : ℂ → ℂ) z fun ⟨w, hw⟩ ↦ hz (hw ▸ w.2)
+    · have h0 : ext g z = 0 :=
+        Function.extend_apply' g (0 : ℂ → ℂ) z fun ⟨w, hw⟩ ↦ hz (hw ▸ w.property)
       simp [h0]
   have ext_bdd {g : spectrum ℂ a → ℂ} {C : ℝ} (hC : ∀ z, ‖g z‖ ≤ C) :
       ∃ C, ∀ z, ‖ext g z‖ ≤ C :=
@@ -471,9 +472,9 @@ theorem eq_bfc {Φ : (ℂ → ℂ) → H →L[ℂ] H}
       rw [← hμc]
       exact (hμ g hg hgC).symm
   refine ContinuousLinearMap.ext fun y ↦ ext_inner_left ℂ fun x ↦ ?_
-  have hfσ : Measurable fun z : spectrum ℂ a ↦ f z := hf.comp measurable_subtype_coe
-  rw [ha.inner_bfc (ha.memLp_of_bound hf hC), ← key x y _ hfσ ⟨C, fun z ↦ hC z z.2⟩,
-    hloc (ext_meas hfσ) (ext_bdd fun z ↦ hC z z.2) hf fun z hz ↦ ext_apply _ z hz]
+  have hfσ : Measurable fun z : spectrum ℂ a ↦ f z := hf.comp measurable_subtypeVal
+  rw [ha.inner_bfc (ha.memLp_of_bound hf hC), ← key x y _ hfσ ⟨C, fun z ↦ hC z z.property⟩,
+    hloc (ext_meas hfσ) (ext_bdd fun z ↦ hC z z.property) hf fun z hz ↦ ext_apply _ z hz]
 
 
 end IsStarNormal

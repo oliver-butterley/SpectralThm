@@ -229,7 +229,7 @@ lemma norm_simpleIntegral (s : SimpleFunc X ℂ) :
       exact Subsingleton.elim _ _
     simp [hμ, Subsingleton.elim (E.simpleIntegral s) 0]
   obtain ⟨a, ha, heq⟩ := E.exists_eLpNorm_top_eq s
-  rw [heq, toReal_enorm]
+  rw [heq, toReal_eNorm]
   refine le_antisymm (opNorm_le_bound _ (norm_nonneg a) fun x ↦ ?_) ?_
   · refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 ?_
     rw [norm_simpleIntegral_apply_sq, mul_pow, ← E.sum_norm_apply_fiber_sq s x, Finset.mul_sum]
@@ -240,7 +240,7 @@ lemma norm_simpleIntegral (s : SimpleFunc X ℂ) :
       rw [← heq, E.eLpNorm_top_eq_iSup s]
       exact le_iSup₂ (f := fun b (_ : E (s ⁻¹' {b}) ≠ 0) ↦ ‖b‖ₑ) b hb
     gcongr
-    exact enorm_le_iff_norm_le.1 hba
+    exact eNorm_le_iff_norm_le.1 hba
   · obtain ⟨y, hy⟩ : ∃ y, E (s ⁻¹' {a}) y ≠ 0 := by
       by_contra! h
       exact ha (ContinuousLinearMap.ext h)
@@ -344,7 +344,7 @@ lemma norm_integral_apply_le (f : E.Linfty) (x : H) : ‖E.integral f x‖ ≤ �
 lemma lipschitzWith_integral_apply (x : H) :
     LipschitzWith ‖x‖₊ fun f : E.Linfty ↦ E.integral f x :=
   .of_dist_le_mul fun f g ↦ by
-    rw [dist_eq_norm, dist_eq_norm, ← sub_apply, ← map_sub, coe_nnnorm, mul_comm]
+    rw [dist_eq_norm, dist_eq_norm, ← sub_apply, ← map_sub, coe_nnNorm, mul_comm]
     exact E.norm_integral_apply_le _ x
 
 lemma isometry_integral : Isometry E.integral :=

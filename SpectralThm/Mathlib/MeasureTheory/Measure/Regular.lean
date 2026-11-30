@@ -39,7 +39,7 @@ theorem InnerRegularWRT.add {μ ν : Measure X} {p q : Set X → Prop} (hμ : μ
     (hν : ν.InnerRegularWRT p q) (hp : ∀ ⦃s t⦄, p s → p t → p (s ∪ t)) :
     (μ + ν).InnerRegularWRT p q := by
   intro U hU r hr
-  rw [coe_add, Pi.add_apply] at hr
+  rw [FunLike.coe_add, Pi.add_apply] at hr
   rcases eq_or_ne (μ U) 0 with h₁ | h₁
   · rw [h₁, zero_add] at hr
     obtain ⟨K, hKU, hK, hrK⟩ := hν hU r hr
@@ -64,7 +64,7 @@ namespace OuterRegular
 /-- The sum of two outer regular measures is outer regular. -/
 instance add (μ ν : Measure X) [μ.OuterRegular] [ν.OuterRegular] : (μ + ν).OuterRegular := by
   refine ⟨fun A hA r hr ↦ ?_⟩
-  rw [coe_add, Pi.add_apply] at hr
+  rw [FunLike.coe_add, Pi.add_apply] at hr
   obtain ⟨u, hu, v, hv, huv⟩ := ENNReal.exists_add_lt_of_add_lt hr
   obtain ⟨U, hAU, hU, hμU⟩ := A.exists_isOpen_lt_of_lt u hu
   obtain ⟨V, hAV, hV, hνV⟩ := A.exists_isOpen_lt_of_lt v hv

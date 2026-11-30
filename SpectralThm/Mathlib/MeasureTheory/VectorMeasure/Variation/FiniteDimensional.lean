@@ -53,8 +53,8 @@ most `‖f‖`. -/
 lemma variation_mapRangeL_le {𝕜 V W : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup V]
     [NormedSpace 𝕜 V] [NormedAddCommGroup W] [NormedSpace 𝕜 W] (μ : VectorMeasure X V)
     (f : V →L[𝕜] W) : (mapRangeL f μ).variation ≤ ‖f‖₊ • μ.variation :=
-  variation_le_of_forall_enorm_le fun s _ ↦
-    (f.le_opENorm _).trans (mul_le_mul_right (enorm_measure_le_variation μ s) _)
+  variation_le_of_forall_eNorm_le fun s _ ↦
+    (f.le_opENorm _).trans (mul_le_mul_right (eNorm_measure_le_variation μ s) _)
 
 /-- The variation of a vector measure with values in a finite-dimensional real normed space is
 finite. -/
