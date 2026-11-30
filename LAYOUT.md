@@ -19,11 +19,11 @@ The repository is organized as follows:
       the integral `∫ᶜ` of complex functions against complex measures, conjugate measures,
       finite measures as complex measures, polar decomposition.
     - [`MeasureTheory/VectorMeasure/Variation`](ToMathlib/MeasureTheory/VectorMeasure/Variation):
-      finiteness of the variation in finite dimensions; the variation (pseudo)metric.
+      finiteness of the variation in finite dimensions.
     - [`MeasureTheory/Measure/Regular.lean`](ToMathlib/MeasureTheory/Measure/Regular.lean):
       sums of regular measures are regular.
     - [`MeasureTheory/Integral/SetToLinfty.lean`](ToMathlib/MeasureTheory/Integral/SetToLinfty.lean):
-      `setToLinfty`, the `L^∞` analogue of `setToL1`.
+      `setToLinfty'`, the `L^∞` analogue of `setToL1`.
     - [`MeasureTheory/Function/LInfty.lean`](ToMathlib/MeasureTheory/Function/LInfty.lean)
       and [`LInfty/Spectrum.lean`](ToMathlib/MeasureTheory/Function/LInfty/Spectrum.lean):
       `L^∞` as a commutative C⋆-algebra; its spectrum is the essential range.

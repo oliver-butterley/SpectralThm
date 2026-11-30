@@ -22,8 +22,8 @@ space (e.g. finite-dimensional): bounded sets are then relatively compact, so ev
   approximated by a simple function.
 * `MeasureTheory.SimpleFunc.eLpNorm_top_eq_iSup`: the `L^∞` norm of a simple function is the
   supremum of `‖a‖ₑ` over the values `a` taken on a set of positive measure.
-* `MeasureTheory.Lp.simpleFunc.isDenseEmbedding_top`: if `E` is a proper space, simple functions
-  are dense in `Lp E ∞ μ`.
+* `MeasureTheory.Lp.simpleFunc.dense_top`: if `E` is a proper space, simple functions are dense
+  in `Lp E ∞ μ`.
 -/
 
 @[expose] public section
@@ -123,11 +123,6 @@ protected theorem dense_top : Dense (Lp.simpleFunc E ∞ μ : Set (Lp E ∞ μ))
 /-- If `E` is a proper space, the inclusion of simple functions in `Lp E ∞ μ` has dense range. -/
 protected theorem denseRange_top : DenseRange ((↑) : Lp.simpleFunc E ∞ μ → Lp E ∞ μ) :=
   simpleFunc.dense_top.denseRange_subtypeVal
-
-/-- If `E` is a proper space, the inclusion of simple functions in `Lp E ∞ μ` is a dense
-embedding. -/
-theorem isDenseEmbedding_top : IsDenseEmbedding ((↑) : Lp.simpleFunc E ∞ μ → Lp E ∞ μ) :=
-  isUniformEmbedding.isDenseEmbedding simpleFunc.denseRange_top
 
 end simpleFunc
 
