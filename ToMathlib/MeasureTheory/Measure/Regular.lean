@@ -11,7 +11,8 @@ public import Mathlib.MeasureTheory.Measure.Regular
 # Sums of regular measures
 
 Mathlib has instances for `InnerRegular (μ + ν)` and for scalar multiples of outer regular, weakly
-regular and regular measures. This file adds the corresponding results for sums.
+regular and regular measures. This file adds the corresponding results for sums of outer regular
+and of regular measures.
 
 ## Main results
 
@@ -19,10 +20,7 @@ regular and regular measures. This file adds the corresponding results for sums.
   measures which are inner regular with respect to `p` and `q` is inner regular with respect to
   `p` and `q`.
 * `MeasureTheory.Measure.OuterRegular.add`: the sum of two outer regular measures is outer regular.
-* `MeasureTheory.Measure.WeaklyRegular.add`: the sum of two weakly regular measures is weakly
-  regular.
 * `MeasureTheory.Measure.Regular.add`: the sum of two regular measures is regular.
-* `MeasureTheory.Measure.Regular.finsetSum`: a finite sum of regular measures is regular.
 -/
 
 @[expose] public section
@@ -75,25 +73,12 @@ instance add (μ ν : Measure X) [μ.OuterRegular] [ν.OuterRegular] : (μ + ν)
 
 end OuterRegular
 
-/-- The sum of two weakly regular measures is weakly regular. -/
-instance WeaklyRegular.add (μ ν : Measure X) [μ.WeaklyRegular] [ν.WeaklyRegular] :
-    (μ + ν).WeaklyRegular where
-  innerRegular := WeaklyRegular.innerRegular.add WeaklyRegular.innerRegular fun _ _ ↦ .union
-
 namespace Regular
 
 /-- The sum of two regular measures is regular. -/
 instance add (μ ν : Measure X) [μ.Regular] [ν.Regular] : (μ + ν).Regular where
   lt_top_of_isCompact _ hK := ENNReal.add_lt_top.2 ⟨hK.measure_lt_top, hK.measure_lt_top⟩
   innerRegular := Regular.innerRegular.add Regular.innerRegular fun _ _ ↦ .union
-
-/-- A finite sum of regular measures is regular. -/
-instance finsetSum {ι : Type*} (s : Finset ι) (μ : ι → Measure X) [∀ i, (μ i).Regular] :
-    (∑ i ∈ s, μ i).Regular := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; infer_instance
-  | insert i s hi ih => rw [Finset.sum_insert hi]; infer_instance
 
 end Regular
 

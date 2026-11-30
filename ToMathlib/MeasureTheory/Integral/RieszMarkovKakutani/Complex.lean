@@ -19,7 +19,6 @@ import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 import ToMathlib.Analysis.Normed.Module.Ball.Retraction
 import ToMathlib.MeasureTheory.Measure.Complex.RadonNikodym
 import ToMathlib.MeasureTheory.Measure.Regular
-import ToMathlib.MeasureTheory.VectorMeasure.Variation.EMetric
 
 /-!
 # Riesz–Markov–Kakutani representation theorem for complex linear functionals
@@ -44,10 +43,6 @@ variation is `‖Φ‖`.
   with regular variation.
 * `MeasureTheory.ComplexMeasure.eq_zero_of_forall_integral_eq_zero`: a complex measure with regular
   variation which integrates every compactly supported continuous function to zero is zero.
-* `ComplexRMK.exists_eq_sub_of_bounded`: Jordan decomposition of a bounded linear functional on
-  `C_c(X, ℝ)` into a difference of two positive linear functionals.
-* `ComplexRMK.exists_dominating_positive_functional`: a positive functional `Λ` on `C₀(X, ℝ)` with
-  `‖Φ f‖ ≤ Λ |f| ≤ ‖Φ‖ ‖f‖`.
 
 ## Implementation notes
 
@@ -100,7 +95,7 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [N
 function to zero is zero ([rudin1987], Theorem 6.19). -/
 theorem eq_zero_of_forall_integral_eq_zero {μ : ComplexMeasure X} [μ.variation.Regular]
     (h : ∀ f : C_c(X, ℂ), ∫ᶜ x, f x ∂μ = 0) : μ = 0 := by
-  rw [← VectorMeasure.variation_univ_eq_zero, ← measureReal_eq_zero_iff]
+  rw [← VectorMeasure.variation_eq_zero, ← Measure.measure_univ_eq_zero, ← measureReal_eq_zero_iff]
   refine le_antisymm (le_of_forall_pos_le_add fun ε hε ↦ ?_) measureReal_nonneg
   set a := μ.rnDeriv μ.variation
   have ha : Integrable a μ.variation := μ.integrable_rnDeriv μ.variation
@@ -308,16 +303,6 @@ lemma negPart_le {f : C_c(X, ℝ)} (hf : ∀ x, 0 ≤ f x ∧ f x ≤ 1) : negPa
   linarith [max_le (le_abs_self C) (abs_nonneg C), le_abs_self C]
 
 end JordanDecomposition
-
-/-- **Jordan decomposition** of a bounded linear functional on `C_c(X, ℝ)`: it is the difference
-of two positive linear functionals, both bounded by `2 * |C|` on functions with values in
-`[0, 1]`. -/
-theorem exists_eq_sub_of_bounded (φ : C_c(X, ℝ) →ₗ[ℝ] ℝ) {C : ℝ}
-    (hφ : ∀ (f : C_c(X, ℝ)) (c : ℝ), 0 ≤ c → (∀ x, |f x| ≤ c) → φ f ≤ C * c) :
-    ∃ Λ₁ Λ₂ : C_c(X, ℝ) →ₚ[ℝ] ℝ, (∀ f, φ f = Λ₁ f - Λ₂ f) ∧
-      ∀ f : C_c(X, ℝ), (∀ x, 0 ≤ f x ∧ f x ≤ 1) → Λ₁ f ≤ 2 * |C| ∧ Λ₂ f ≤ 2 * |C| :=
-  ⟨toRealPositiveLinear (posPart hφ), negPart hφ, fun f ↦ by simp [negPart_apply],
-    fun _ hf ↦ ⟨toRealPositiveLinear_posPart_le hφ hf, negPart_le hφ hf⟩⟩
 
 /-! ### Construction of the complex Riesz measure -/
 
@@ -624,62 +609,5 @@ theorem norm_eq_variation [NormalSpace X] :
     ENNReal.ofReal ‖Φ‖ = (rieszMeasure Φ).variation Set.univ := by
   rw [variation_rieszMeasure_univ,
     le_antisymm (norm_le_integral_norm_density Φ) (integral_norm_density_le Φ)]
-
-/-- The positive functional `u ↦ ∫ u d|μ|` on `C₀(X, ℝ)`, where `μ = rieszMeasure Φ`. -/
-noncomputable def variationFunctional : C₀(X, ℝ) →L[ℝ] ℝ :=
-  LinearMap.mkContinuous
-    { toFun u := ∫ x, ‖density Φ x‖ * u x ∂baseMeasure Φ
-      map_add' u v := by
-        simp only [FunLike.coe_add, Pi.add_apply, mul_add]
-        exact integral_add ((integrable_density Φ).norm.mul_bdd u.continuous.aestronglyMeasurable
-          (.of_forall u.norm_coe_le_norm)) ((integrable_density Φ).norm.mul_bdd
-          v.continuous.aestronglyMeasurable (.of_forall v.norm_coe_le_norm))
-      map_smul' c u := by
-        simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-          RingHom.id_apply, mul_left_comm _ c, integral_const_mul] }
-    (∫ x, ‖density Φ x‖ ∂baseMeasure Φ) fun u ↦ by
-      dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [← integral_mul_const]
-      refine norm_integral_le_of_norm_le ((integrable_density Φ).norm.mul_const _)
-        (.of_forall fun x ↦ ?_)
-      rw [norm_mul, norm_norm]
-      exact mul_le_mul_of_nonneg_left (u.norm_coe_le_norm x) (norm_nonneg _)
-
-lemma variationFunctional_apply (u : C₀(X, ℝ)) :
-    variationFunctional Φ u = ∫ x, ‖density Φ x‖ * u x ∂baseMeasure Φ :=
-  rfl
-
-end ComplexRMK
-
-namespace ComplexRMK
-
-variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [NormalSpace X]
-  (Φ : C₀(X, ℂ) →L[ℂ] ℂ)
-
-/-- Let `Φ` be a bounded linear functional on `C₀(X, ℂ)`. There exists a positive linear functional
-`Λ` on `C₀(X, ℝ)` such that `‖Φ f‖ ≤ Λ |f| ≤ ‖Φ‖ ‖f‖` for all `f : C₀(X, ℂ)` (part of the proof
-of [rudin1987], Theorem 6.19).
-
-Here `Λ` is integration against the total variation of `rieszMeasure Φ` (for the Borel
-`σ`-algebra). -/
-theorem exists_dominating_positive_functional :
-    ∃ Λ : C₀(X, ℝ) →L[ℝ] ℝ, (∀ u : C₀(X, ℝ), (∀ x, 0 ≤ u x) → 0 ≤ Λ u) ∧
-      ∀ f : C₀(X, ℂ), ‖Φ f‖ ≤ Λ f.normComp ∧ Λ f.normComp ≤ ‖Φ‖ * ‖f‖ := by
-  let : MeasurableSpace X := borel X
-  have : BorelSpace X := ⟨rfl⟩
-  refine ⟨variationFunctional Φ, fun u hu ↦ integral_nonneg fun x ↦
-    mul_nonneg (norm_nonneg _) (hu x), fun f ↦ ⟨?_, ?_⟩⟩
-  · rw [apply_eq_integral, variationFunctional_apply]
-    refine (norm_integral_le_integral_norm _).trans_eq (integral_congr_ae (.of_forall fun x ↦ ?_))
-    simp
-  · rw [variationFunctional_apply]
-    calc ∫ x, ‖density Φ x‖ * f.normComp x ∂baseMeasure Φ
-        ≤ ∫ x, ‖density Φ x‖ * ‖f‖ ∂baseMeasure Φ :=
-          integral_mono_of_nonneg (.of_forall fun x ↦ mul_nonneg (norm_nonneg _) (by simp))
-            ((integrable_density Φ).norm.mul_const _)
-            (.of_forall fun x ↦ mul_le_mul_of_nonneg_left (by simpa using f.norm_coe_le_norm x)
-              (norm_nonneg _))
-      _ = (∫ x, ‖density Φ x‖ ∂baseMeasure Φ) * ‖f‖ := integral_mul_const _ _
-      _ ≤ ‖Φ‖ * ‖f‖ := mul_le_mul_of_nonneg_right (integral_norm_density_le Φ) (norm_nonneg f)
 
 end ComplexRMK

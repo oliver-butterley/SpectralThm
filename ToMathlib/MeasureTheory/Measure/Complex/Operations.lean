@@ -67,12 +67,6 @@ end MeasureTheory.Measure
 
 namespace MeasureTheory.ComplexMeasure
 
-/-- A function integrable against `μ` is integrable against `c • μ`. -/
-lemma Integrable.smul_measure {μ : ComplexMeasure X} {f : X → ℂ} (h : μ.Integrable f) (c : ℂ) :
-    (c • μ).Integrable f := by
-  rw [VectorMeasure.Integrable, VectorMeasure.variation_smul]
-  exact h.smul_measure ENNReal.coe_ne_top
-
 /-- `∫ᶜ f d(c • μ) = c * ∫ᶜ f dμ` for `c : ℂ`. -/
 lemma integral_smul_measure (c : ℂ) (μ : ComplexMeasure X) (f : X → ℂ) :
     ∫ᶜ x, f x ∂(c • μ) = c * ∫ᶜ x, f x ∂μ := by

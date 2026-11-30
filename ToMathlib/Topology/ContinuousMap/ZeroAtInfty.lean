@@ -14,7 +14,6 @@ public import Mathlib.Topology.ContinuousMap.ZeroAtInfty
 
 ## Main definitions
 
-* `ZeroAtInftyContinuousMap.normComp`: the pointwise norm `x ↦ ‖f x‖` of `f : C₀(α, β)`.
 * `ZeroAtInftyContinuousMap.toComplex`: a real function vanishing at infinity, seen as a complex
   function.
 * `ContinuousMap.liftZeroAtInftyCLE`: on a compact space, `ContinuousMap.liftZeroAtInfty` as a
@@ -46,20 +45,6 @@ theorem norm_coe_le_norm (f : C₀(α, β)) (x : α) : ‖f x‖ ≤ ‖f‖ :=
 /-- `‖f‖ ≤ C` iff `‖f x‖ ≤ C` for all `x`, when `0 ≤ C`. -/
 theorem norm_le {f : C₀(α, β)} {C : ℝ} (hC : 0 ≤ C) : ‖f‖ ≤ C ↔ ∀ x, ‖f x‖ ≤ C :=
   f.toBCF.norm_le hC
-
-/-- The pointwise norm `x ↦ ‖f x‖` of a continuous function vanishing at infinity. -/
-noncomputable def normComp (f : C₀(α, β)) : C₀(α, ℝ) where
-  toFun x := ‖f x‖
-  continuous_toFun := f.continuous.norm
-  zero_at_infty' := by simpa using f.zero_at_infty'.norm
-
-@[simp]
-theorem normComp_apply (f : C₀(α, β)) (x : α) : f.normComp x = ‖f x‖ :=
-  rfl
-
-@[simp]
-theorem norm_normComp (f : C₀(α, β)) : ‖f.normComp‖ = ‖f‖ :=
-  f.toBCF.norm_normComp
 
 end Norm
 

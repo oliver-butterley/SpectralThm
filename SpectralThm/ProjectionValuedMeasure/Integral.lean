@@ -68,8 +68,8 @@ is extended to `L^∞(E)` by `MeasureTheory.Linfty.setToLinfty'`, the `L^∞` an
 `FinMeasAdditive μ T` and integrability with respect to `μ`; we use the zero measure, for which
 both hold trivially since `E` is additive on all measurable sets.
 
-The integral is built from the `ℂ`-linear extension `Linfty.setToLinfty' ℂ` rather than the
-`ℝ`-linear `Linfty.setToLinfty`, as Mathlib's `L1.integralCLM' 𝕜` is built from `setToL1'`:
+The integral is built from the `ℂ`-linear extension `Linfty.setToLinfty' ℂ`, as Mathlib's
+`L1.integralCLM' 𝕜` is built from `setToL1'`:
 `ℂ`-linearity is needed for `E.integral` to be a `ℂ`-algebra homomorphism.
 
 ## References

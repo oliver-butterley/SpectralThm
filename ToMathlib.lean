@@ -17,7 +17,6 @@ public import ToMathlib.MeasureTheory.Measure.Complex.Integral
 public import ToMathlib.MeasureTheory.Measure.Complex.Operations
 public import ToMathlib.MeasureTheory.Measure.Complex.RadonNikodym
 public import ToMathlib.MeasureTheory.Measure.Regular
-public import ToMathlib.MeasureTheory.VectorMeasure.Variation.EMetric
 public import ToMathlib.MeasureTheory.VectorMeasure.Variation.FiniteDimensional
 public import ToMathlib.Topology.ContinuousMap.CompactlySupported
 public import ToMathlib.Topology.ContinuousMap.ZeroAtInfty

@@ -43,10 +43,6 @@ noncomputable def essRange (f : α → β) (μ : Measure α) : Set β :=
 theorem essRange_congr_ae (hfg : f =ᵐ[μ] g) : essRange f μ = essRange g μ := by
   rw [essRange, essRange, Measure.map_congr hfg]
 
-/-- The essential range is closed. -/
-theorem isClosed_essRange : IsClosed (essRange f μ) :=
-  isClosed_support
-
 /-- A function takes values in its essential range almost everywhere. -/
 theorem ae_mem_essRange [HereditarilyLindelofSpace β] (hf : AEMeasurable f μ) :
     ∀ᵐ x ∂μ, f x ∈ essRange f μ :=
