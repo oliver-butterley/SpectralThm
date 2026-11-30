@@ -17,7 +17,6 @@ import Mathlib.Topology.UrysohnsLemma
 
 * `CompactlySupportedContinuousMap.toZeroAtInfty`: a compactly supported continuous function as a
   continuous function vanishing at infinity.
-* `CompactlySupportedContinuousMap.normComp`: the pointwise norm `x ↦ ‖f x‖` of `f : C_c(α, β)`.
 
 ## Main results
 
@@ -42,17 +41,6 @@ def toZeroAtInfty [TopologicalSpace β] [Zero β] (f : C_c(α, β)) : C₀(α, �
 @[simp]
 theorem coe_toZeroAtInfty [TopologicalSpace β] [Zero β] (f : C_c(α, β)) :
     ⇑f.toZeroAtInfty = f :=
-  rfl
-
-/-- The pointwise norm `x ↦ ‖f x‖` of a compactly supported continuous function. -/
-noncomputable def normComp [SeminormedAddCommGroup β] (f : C_c(α, β)) : C_c(α, ℝ) where
-  toFun x := ‖f x‖
-  continuous_toFun := f.continuous.norm
-  hasCompactSupport' := f.hasCompactSupport'.comp_left (g := fun y : β ↦ ‖y‖) norm_zero
-
-@[simp]
-theorem normComp_apply [SeminormedAddCommGroup β] (f : C_c(α, β)) (x : α) :
-    f.normComp x = ‖f x‖ :=
   rfl
 
 @[simp]
