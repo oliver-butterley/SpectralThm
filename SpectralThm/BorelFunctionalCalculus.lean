@@ -58,6 +58,9 @@ restriction of `f` to `σ(a)` is not in `L^∞(E)`.
 The hypothesis that `f` is in the domain of the calculus is stated as
 `MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure`, so that the `MemLp` API applies
 directly; `IsStarNormal.memLp_of_bound` and `IsStarNormal.memLp_of_continuousOn` produce it.
+Statements about `f(a)` for arbitrary `f` reduce to the case `f ∈ L^∞(E)` (the junk value `0`
+being trivial) by `IsStarNormal.bfc_cases`, or to integrals `∫ F dE` with `F ∈ L^∞(E)` by
+`IsStarNormal.bfc_induction`.
 
 The generic names `bfc` / `bfcHom` (without namespace, in the style of `cfc` / `cfcHom`) are
 reserved for an abstract Borel functional calculus class, of which this would be the instance for
@@ -99,6 +102,21 @@ lemma bfc_eq_integral_of_eq {F : spectrum ℂ a → ℂ} (hF : MemLp F ∞ ha.sp
 lemma bfc_of_not_memLp (hf : ¬MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure) :
     ha.bfc f = 0 := by
   simp [bfc, hf]
+
+/-- Case analysis on the definition of `bfc`: a property of operators which holds for `0`, and for
+`f(a)` whenever `f ∈ L^∞(E)`, holds for `f(a)`. -/
+lemma bfc_cases {P : (H →L[ℂ] H) → Prop} (h0 : P 0)
+    (hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure → P (ha.bfc f)) :
+    P (ha.bfc f) := by
+  by_cases h : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
+  · exact hf h
+  · rwa [ha.bfc_of_not_memLp h]
+
+/-- Induction principle for `bfc`: a property of operators which holds for `0` and for every
+`∫ F dE` with `F ∈ L^∞(E)` holds for `f(a)`. -/
+lemma bfc_induction {P : (H →L[ℂ] H) → Prop} (h0 : P 0)
+    (hE : ∀ F : ha.spectralMeasure.Linfty, P (ha.spectralMeasure.integral F)) : P (ha.bfc f) :=
+  ha.bfc_cases h0 fun hf ↦ ha.bfc_eq_integral hf ▸ hE _
 
 /-- A function which is measurable and bounded on `σ(a)` is in `L^∞(E)`. -/
 lemma memLp_of_bound (hf : Measurable f) {C : ℝ} (hC : ∀ z ∈ spectrum ℂ a, ‖f z‖ ≤ C) :
@@ -255,13 +273,12 @@ lemma bfc_sum {ι : Type*} (f : ι → ℂ → ℂ) (s : Finset ι)
 /-- `‖f(a)‖ ≤ C` if `|f| ≤ C` on `σ(a)`. -/
 lemma norm_bfc_le {C : ℝ} (hC₀ : 0 ≤ C) (hC : ∀ z ∈ spectrum ℂ a, ‖f z‖ ≤ C) :
     ‖ha.bfc f‖ ≤ C := by
-  by_cases hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · rw [ha.norm_bfc hf]
-    refine Lp.norm_le_of_ae_bound_top hC₀ ?_
-    filter_upwards [hf.coeFn_toLp] with z hz
-    rw [hz]
-    exact hC z z.property
-  · rwa [ha.bfc_of_not_memLp hf, norm_zero]
+  refine ha.bfc_cases (P := (‖·‖ ≤ C)) (by rwa [norm_zero]) fun hf ↦ ?_
+  rw [ha.norm_bfc hf]
+  refine Lp.norm_le_of_ae_bound_top hC₀ ?_
+  filter_upwards [hf.coeFn_toLp] with z hz
+  rw [hz]
+  exact hC z z.property
 
 /-- The indicator function of a measurable set `s` gives the spectral projection `E(s ∩ σ(a))`. -/
 @[simp]
@@ -276,31 +293,19 @@ theorem bfc_indicator {s : Set ℂ} (hs : MeasurableSet s) :
 
 /-- An operator commuting with `a` commutes with `f(a)`. -/
 theorem commute_bfc {S : H →L[ℂ] H} (h : Commute S a) (f : ℂ → ℂ) :
-    Commute S (ha.bfc f) := by
-  by_cases hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · rw [ha.bfc_eq_integral hf]
-    exact ha.spectralMeasure.commute_integral_of_forall_commute
-      (ha.forall_commute_spectralMeasure_iff.2 h) _
-  · rw [ha.bfc_of_not_memLp hf]
-    exact Commute.zero_right S
+    Commute S (ha.bfc f) :=
+  ha.bfc_induction (.zero_right S) <| ha.spectralMeasure.commute_integral_of_forall_commute
+    (ha.forall_commute_spectralMeasure_iff.2 h)
 
-lemma bfc_commute_bfc (f g : ℂ → ℂ) : Commute (ha.bfc f) (ha.bfc g) := by
-  by_cases hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · by_cases hg : MemLp (fun z : spectrum ℂ a ↦ g z) ∞ ha.spectralMeasure.measure
-    · rw [ha.bfc_eq_integral hf, ha.bfc_eq_integral hg]
-      exact ha.spectralMeasure.commute_integral _ _
-    · rw [ha.bfc_of_not_memLp hg]
-      exact Commute.zero_right _
-  · rw [ha.bfc_of_not_memLp hf]
-    exact Commute.zero_left _
+lemma bfc_commute_bfc (f g : ℂ → ℂ) : Commute (ha.bfc f) (ha.bfc g) :=
+  ha.bfc_induction (P := (Commute · (ha.bfc g))) (.zero_left _) fun F ↦
+    ha.bfc_induction (.zero_right _) (ha.spectralMeasure.commute_integral F)
 
 /-- `f(a)` is normal. -/
-instance isStarNormal_bfc (f : ℂ → ℂ) : IsStarNormal (ha.bfc f) := by
-  by_cases hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · rw [isStarNormal_iff, ← ha.bfc_star hf]
+instance isStarNormal_bfc (f : ℂ → ℂ) : IsStarNormal (ha.bfc f) :=
+  ha.bfc_cases .zero fun hf ↦ by
+    rw [isStarNormal_iff, ← ha.bfc_star hf]
     exact ha.bfc_commute_bfc _ _
-  · rw [ha.bfc_of_not_memLp hf]
-    exact .zero
 
 /-- The bounded convergence theorem: if `fᵢ → g` `E`-a.e. on `σ(a)` with `|fᵢ| ≤ C` `E`-a.e., then
 `fᵢ(a) x → g(a) x` for every `x`, i.e. `fᵢ(a) → g(a)` in the strong operator topology. -/
@@ -339,18 +344,14 @@ theorem tendsto_toPointwiseConvergenceCLM_bfc {ι : Type*} {l : Filter ι} [l.Is
 
 /-- `f(a)` is self-adjoint if `f` is real on `σ(a)`. -/
 lemma isSelfAdjoint_bfc (hf : ∀ z ∈ spectrum ℂ a, star (f z) = f z) :
-    IsSelfAdjoint (ha.bfc f) := by
-  by_cases hfm : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · rw [IsSelfAdjoint, ← ha.bfc_star hfm]
+    IsSelfAdjoint (ha.bfc f) :=
+  ha.bfc_cases (.zero _) fun hfm ↦ by
+    rw [IsSelfAdjoint, ← ha.bfc_star hfm]
     exact ha.bfc_congr hf
-  · rw [ha.bfc_of_not_memLp hfm]
-    exact .zero _
 
 /-- `f(a)` is nonnegative if `f` is nonnegative on `σ(a)`. -/
 lemma bfc_nonneg (hf : ∀ z ∈ spectrum ℂ a, 0 ≤ f z) : 0 ≤ ha.bfc f := by
-  by_cases hfm : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  swap
-  · rw [ha.bfc_of_not_memLp hfm]
+  refine ha.bfc_cases le_rfl fun hfm ↦ ?_
   -- `f = star g * g` on `σ(a)`, with `g = √f`.
   set g : ℂ → ℂ := fun z ↦ (Real.sqrt (f z).re : ℂ)
   have hg : MemLp (fun z : spectrum ℂ a ↦ g z) ∞ ha.spectralMeasure.measure := by
@@ -382,12 +383,9 @@ lemma bfc_mono (h : ∀ z ∈ spectrum ℂ a, f z ≤ g z)
 /-- `f(a)` is an orthogonal projection if `f` takes values in `{0, 1}` on `σ(a)`. -/
 lemma isStarProjection_bfc (hf : ∀ z ∈ spectrum ℂ a, IsStarProjection (f z)) :
     IsStarProjection (ha.bfc f) := by
-  refine ⟨?_, ha.isSelfAdjoint_bfc fun z hz ↦ (hf z hz).isSelfAdjoint⟩
-  by_cases hfm : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure
-  · rw [IsIdempotentElem, ← ha.bfc_mul hfm hfm]
-    exact ha.bfc_congr fun z hz ↦ (hf z hz).isIdempotentElem
-  · rw [ha.bfc_of_not_memLp hfm]
-    exact .zero
+  refine ⟨ha.bfc_cases .zero fun hfm ↦ ?_, ha.isSelfAdjoint_bfc fun z hz ↦ (hf z hz).isSelfAdjoint⟩
+  rw [IsIdempotentElem, ← ha.bfc_mul hfm hfm]
+  exact ha.bfc_congr fun z hz ↦ (hf z hz).isIdempotentElem
 
 /-- `f(a)` lies in every von Neumann algebra containing `a`. -/
 theorem bfc_mem_vonNeumannAlgebra {M : VonNeumannAlgebra H} (haM : a ∈ M) (f : ℂ → ℂ) :
