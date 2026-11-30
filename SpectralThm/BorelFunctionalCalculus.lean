@@ -35,7 +35,8 @@ restriction of `f` to `σ(a)` is not in `L^∞(E)`.
 * `IsStarNormal.bfc_indicator`: the indicator of `s` gives the spectral projection `E(s)`.
 * `IsStarNormal.bfc_congr_ae`, `IsStarNormal.bfc_eq_bfc_iff_ae_eq`: `f(a)` only depends on, and
   determines, `f` up to `E`-null sets.
-* `IsStarNormal.norm_bfc_le`: `‖f(a)‖ ≤ sup_{σ(a)} |f|`.
+* `IsStarNormal.norm_bfc_le`: `‖f(a)‖ ≤ sup_{σ(a)} |f|`; `IsStarNormal.norm_bfc_sub_bfc_le`:
+  `‖f(a) - g(a)‖ ≤ sup_{σ(a)} |f - g|`.
 * `IsStarNormal.inner_bfc`: `⟪x, f(a) y⟫ = ∫ f dE_{x,y}`.
 * `IsStarNormal.commute_bfc`: an operator commuting with `a` commutes with `f(a)` (by
   Fuglede's theorem).
@@ -279,6 +280,13 @@ lemma norm_bfc_le {C : ℝ} (hC₀ : 0 ≤ C) (hC : ∀ z ∈ spectrum ℂ a, �
   filter_upwards [hf.coeFn_toLp] with z hz
   rw [hz]
   exact hC z z.property
+
+/-- `‖f(a) - g(a)‖ ≤ C` if `|f - g| ≤ C` on `σ(a)`, for `f` and `g` in `L^∞(E)`. -/
+lemma norm_bfc_sub_bfc_le (hf : MemLp (fun z : spectrum ℂ a ↦ f z) ∞ ha.spectralMeasure.measure)
+    (hg : MemLp (fun z : spectrum ℂ a ↦ g z) ∞ ha.spectralMeasure.measure) {C : ℝ} (hC₀ : 0 ≤ C)
+    (hC : ∀ z ∈ spectrum ℂ a, ‖f z - g z‖ ≤ C) : ‖ha.bfc f - ha.bfc g‖ ≤ C := by
+  rw [← ha.bfc_sub hf hg]
+  exact ha.norm_bfc_le hC₀ hC
 
 /-- The indicator function of a measurable set `s` gives the spectral projection `E(s ∩ σ(a))`. -/
 @[simp]
