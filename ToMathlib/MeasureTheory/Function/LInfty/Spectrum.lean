@@ -6,8 +6,8 @@ Authors: Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.Algebra.Algebra.Spectrum.Basic
-public import SpectralThm.Mathlib.MeasureTheory.Function.EssRange
-public import SpectralThm.Mathlib.MeasureTheory.Function.LInfty
+public import ToMathlib.MeasureTheory.Function.EssRange
+public import ToMathlib.MeasureTheory.Function.LInfty
 
 /-!
 # The spectrum in `L^∞`

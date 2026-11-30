@@ -6,7 +6,7 @@ Authors: Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
-public import SpectralThm.Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import ToMathlib.MeasureTheory.Function.LpSpace.Basic
 
 /-!
 # Density of simple functions in `L^∞`

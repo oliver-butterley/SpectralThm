@@ -6,7 +6,7 @@ Authors: Jon Bannon, Jireh Loreaux, Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
-public import SpectralThm.Mathlib.MeasureTheory.Function.AEEqFun
+public import ToMathlib.MeasureTheory.Function.AEEqFun
 
 /-!
 # Complements on `Lp` spaces

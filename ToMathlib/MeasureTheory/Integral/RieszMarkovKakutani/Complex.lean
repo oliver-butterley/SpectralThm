@@ -8,17 +8,17 @@ module
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 public import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Integral
-public import SpectralThm.Mathlib.Topology.ContinuousMap.ZeroAtInfty
+public import ToMathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.Topology.ContinuousMap.ZeroAtInfty
 
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
 import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
-import SpectralThm.Mathlib.Analysis.Normed.Module.Ball.Retraction
-import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.RadonNikodym
-import SpectralThm.Mathlib.MeasureTheory.Measure.Regular
-import SpectralThm.Mathlib.MeasureTheory.VectorMeasure.Variation.EMetric
-import SpectralThm.Mathlib.Topology.ContinuousMap.CompactlySupported
+import ToMathlib.Analysis.Normed.Module.Ball.Retraction
+import ToMathlib.MeasureTheory.Measure.Complex.RadonNikodym
+import ToMathlib.MeasureTheory.Measure.Regular
+import ToMathlib.MeasureTheory.VectorMeasure.Variation.EMetric
+import ToMathlib.Topology.ContinuousMap.CompactlySupported
 
 /-!
 # Riesz–Markov–Kakutani representation theorem for complex linear functionals

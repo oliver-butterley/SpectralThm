@@ -9,12 +9,12 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 public import Mathlib.Analysis.InnerProductSpace.WeakOperatorTopology
-public import SpectralThm.Mathlib.Analysis.LocallyConvex.WeakOperatorTopology
-public import SpectralThm.Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Complex
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Conj
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Integral
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Operations
-public import SpectralThm.Mathlib.Topology.ContinuousMap.ZeroAtInfty
+public import ToMathlib.Analysis.LocallyConvex.WeakOperatorTopology
+public import ToMathlib.MeasureTheory.Integral.RieszMarkovKakutani.Complex
+public import ToMathlib.MeasureTheory.Measure.Complex.Conj
+public import ToMathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.MeasureTheory.Measure.Complex.Operations
+public import ToMathlib.Topology.ContinuousMap.ZeroAtInfty
 public import SpectralThm.ProjectionValuedMeasure.Integral
 
 /-!

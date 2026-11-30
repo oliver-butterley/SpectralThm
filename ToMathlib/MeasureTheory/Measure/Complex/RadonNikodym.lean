@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Lebesgue
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.MeasureTheory.Measure.Complex.Integral
 
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.VectorMeasure.Decomposition.RadonNikodym

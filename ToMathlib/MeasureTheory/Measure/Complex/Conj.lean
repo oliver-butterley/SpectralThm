@@ -6,7 +6,7 @@ Authors: Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.MeasureTheory.VectorMeasure.WithDensityVec
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.MeasureTheory.Measure.Complex.Integral
 
 import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.FinMeasAdditive
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Extend
-public import SpectralThm.Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
+public import ToMathlib.MeasureTheory.Function.SimpleFuncDenseLp
 
 /-!
 # Extension of set functions to `L^∞`

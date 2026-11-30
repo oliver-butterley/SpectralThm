@@ -1,5 +1,5 @@
 name = "SpectralThm"
-defaultTargets = ["SpectralThm"]
+defaultTargets = ["SpectralThm", "ToMathlib"]
 lintDriver = "batteries/runLinter"
 
 [leanOptions]
@@ -16,3 +16,6 @@ git = "https://github.com/leanprover-community/mathlib4.git"
 
 [[lean_lib]]
 name = "SpectralThm"
+
+[[lean_lib]]
+name = "ToMathlib"

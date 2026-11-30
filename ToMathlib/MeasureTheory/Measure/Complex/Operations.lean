@@ -5,7 +5,7 @@ Authors: Oliver Butterley, Yoh Tanimoto
 -/
 module
 
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Integral
+public import ToMathlib.MeasureTheory.Measure.Complex.Integral
 
 import Mathlib.MeasureTheory.VectorMeasure.SetIntegral
 

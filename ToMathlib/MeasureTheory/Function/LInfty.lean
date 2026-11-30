@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.MeasureTheory.Function.Holder
-public import SpectralThm.Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import ToMathlib.MeasureTheory.Function.LpSpace.Basic
 
 /-!
 # The algebra `L^∞`

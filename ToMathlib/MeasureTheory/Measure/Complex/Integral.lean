@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Measure.Complex
 public import Mathlib.MeasureTheory.VectorMeasure.Integral
-public import SpectralThm.Mathlib.MeasureTheory.VectorMeasure.Variation.FiniteDimensional
+public import ToMathlib.MeasureTheory.VectorMeasure.Variation.FiniteDimensional
 
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction

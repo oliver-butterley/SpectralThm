@@ -6,15 +6,15 @@ Authors: Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-public import SpectralThm.Mathlib.MeasureTheory.Function.EssRange
-public import SpectralThm.Mathlib.MeasureTheory.Function.LInfty
-public import SpectralThm.Mathlib.MeasureTheory.Integral.SetToLinfty
-public import SpectralThm.Mathlib.MeasureTheory.Measure.Complex.Operations
+public import ToMathlib.MeasureTheory.Function.EssRange
+public import ToMathlib.MeasureTheory.Function.LInfty
+public import ToMathlib.MeasureTheory.Integral.SetToLinfty
+public import ToMathlib.MeasureTheory.Measure.Complex.Operations
 public import SpectralThm.ProjectionValuedMeasure.Basic
 
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import SpectralThm.Mathlib.MeasureTheory.Function.LInfty.Spectrum
+import ToMathlib.MeasureTheory.Function.LInfty.Spectrum
 
 /-!
 # Integral against a projection-valued measure

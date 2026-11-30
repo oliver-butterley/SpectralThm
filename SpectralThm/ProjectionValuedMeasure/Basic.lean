@@ -6,7 +6,7 @@ Authors: Oliver Butterley, Yoh Tanimoto
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Positive
-public import SpectralThm.Mathlib.Analysis.InnerProductSpace.Adjoint
+public import ToMathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.LocallyConvex.WeakOperatorTopology
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Complex
@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.VectorMeasure.Variation.Defs
 
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.MeasureTheory.VectorMeasure.Variation.Basic
-import SpectralThm.Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
+import ToMathlib.MeasureTheory.Function.SimpleFuncDenseLp
 
 /-!
 # Projection-valued measures
