@@ -48,8 +48,6 @@ The repository is organized as follows:
           the following settings are configured under **Settings > Actions > General > Workflow
           permissions**: "Read and write permissions" and "Allow GitHub Actions to create and
           approve pull requests".
-        - [`update-dependencies.yml`](.github/workflows/update-dependencies.yml) is the dependency
-          update workflow, triggered manually by default.
         - [`intentions.yml`](.github/workflows/intentions.yml) runs the `intentions` bot on issue
           comments.
     - [`dependabot.yml`](.github/dependabot.yml) automates CI dependency updates.
