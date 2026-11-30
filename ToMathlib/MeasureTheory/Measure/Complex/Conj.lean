@@ -103,7 +103,7 @@ lemma variation_withDensity (hf : μ.Integrable f) :
 lemma integrable_mul_of_integrable_withDensity (hf : μ.Integrable f)
     (hg : (μ.withDensity f (mul ℝ ℂ)).Integrable g) : μ.Integrable fun x ↦ g x * f x := by
   rw [VectorMeasure.Integrable, variation_withDensity hf] at hg
-  simpa only [mul_comm] using hg.mul_of_withDensity_enorm hf.aestronglyMeasurable
+  simpa only [mul_comm] using hg.mul_of_withDensity_eNorm hf.aestronglyMeasurable
 
 /-- A bounded function which is a.e.-strongly measurable for `|μ|` is integrable against `f dμ`. -/
 lemma integrable_withDensity_of_bound (hf : μ.Integrable f)

@@ -22,7 +22,7 @@ regular and regular measures. This file adds the corresponding results for sums.
 * `MeasureTheory.Measure.WeaklyRegular.add`: the sum of two weakly regular measures is weakly
   regular.
 * `MeasureTheory.Measure.Regular.add`: the sum of two regular measures is regular.
-* `MeasureTheory.Measure.Regular.finset_sum`: a finite sum of regular measures is regular.
+* `MeasureTheory.Measure.Regular.finsetSum`: a finite sum of regular measures is regular.
 -/
 
 @[expose] public section
@@ -88,7 +88,7 @@ instance add (μ ν : Measure X) [μ.Regular] [ν.Regular] : (μ + ν).Regular w
   innerRegular := Regular.innerRegular.add Regular.innerRegular fun _ _ ↦ .union
 
 /-- A finite sum of regular measures is regular. -/
-instance finset_sum {ι : Type*} (s : Finset ι) (μ : ι → Measure X) [∀ i, (μ i).Regular] :
+instance finsetSum {ι : Type*} (s : Finset ι) (μ : ι → Measure X) [∀ i, (μ i).Regular] :
     (∑ i ∈ s, μ i).Regular := by
   classical
   induction s using Finset.induction_on with

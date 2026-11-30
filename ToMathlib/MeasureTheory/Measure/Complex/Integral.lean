@@ -29,7 +29,7 @@ is multiplication, `ContinuousLinearMap.mul ℝ ℂ`.
 
 ## Main results
 
-* `MeasureTheory.Integrable.mul_of_withDensity_enorm`: if `g` is integrable against `‖k‖ ν`, then
+* `MeasureTheory.Integrable.mul_of_withDensity_eNorm`: if `g` is integrable against `‖k‖ ν`, then
   `k g` is integrable against `ν`.
 * `MeasureTheory.ComplexMeasure.integral_const_mul`: the integral is `ℂ`-linear in `f`.
 * `MeasureTheory.ComplexMeasure.norm_integral_le_integral_norm`: `‖∫ f dμ‖ ≤ ∫ ‖f‖ d|μ|`.
@@ -60,7 +60,7 @@ removed in favour of it, and the lemmas here stated for `∂•` and moved to Ma
 namespace MeasureTheory
 
 /-- If `g` is integrable against `‖k‖ ν`, then `k g` is integrable against `ν`. -/
-lemma Integrable.mul_of_withDensity_enorm {X : Type*} {mX : MeasurableSpace X}
+lemma Integrable.mul_of_withDensity_eNorm {X : Type*} {mX : MeasurableSpace X}
     {ν : Measure X} {k g : X → ℂ} (hk : AEStronglyMeasurable k ν)
     (hg : Integrable g (ν.withDensity fun x ↦ ‖k x‖ₑ)) : Integrable (fun x ↦ k x * g x) ν := by
   simp_rw [eNorm_eq_nnNorm] at hg

@@ -383,7 +383,7 @@ essential supremum `‖f‖_∞` with respect to `E`. -/
 noncomputable abbrev Linfty := Lp ℂ ∞ E.measure
 
 /-- `∫ |f|² dE_{x,x} ≤ ‖f‖_∞² ‖x‖²` (Rudin 12.21 (12)). -/
-lemma lintegral_enorm_sq_le (f : X → ℂ) (x : H) :
+lemma lintegral_eNorm_sq_le (f : X → ℂ) (x : H) :
     ∫⁻ y, ‖f y‖ₑ ^ 2 ∂E.measureOf x ≤ eLpNorm f ∞ E.measure ^ 2 * ‖x‖ₑ ^ 2 := by
   refine (lintegral_mono_ae ?_).trans_eq (by rw [lintegral_const, measureOf_univ])
   filter_upwards [(E.measureOf_absolutelyContinuous x).ae_le

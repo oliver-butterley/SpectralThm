@@ -105,12 +105,12 @@ theorem ae_norm_rnDeriv_variation_eq_one (μ : ComplexMeasure X) :
   have hDensity := congrArg VectorMeasure.variation (withDensityᵥ_variation_rnDeriv_eq μ)
   rw [Measure.variation_withDensityᵥ (ComplexMeasure.integrable_rnDeriv μ μ.variation)]
     at hDensity
-  have henorm : (fun x ↦ ‖μ.rnDeriv μ.variation x‖ₑ) =ᵐ[μ.variation] 1 := by
+  have heNorm : (fun x ↦ ‖μ.rnDeriv μ.variation x‖ₑ) =ᵐ[μ.variation] 1 := by
     apply (MeasureTheory.withDensity_eq_iff_of_sigmaFinite
       (ComplexMeasure.integrable_rnDeriv μ μ.variation).aestronglyMeasurable.eNorm
       aemeasurable_const).mp
     simpa using hDensity
-  filter_upwards [henorm] with x h
+  filter_upwards [heNorm] with x h
   simpa [← ofReal_norm, Pi.one_apply, ofReal_eq_one] using h
 
 /-- The integral against the complex measure `ν.withDensityᵥ k` (i.e. `dμ = k dν`) is
@@ -124,7 +124,7 @@ theorem integral_withDensityᵥ {ν : Measure X} {k : X → ℂ} (hk : Integrabl
   have hmul {g : X → ℂ} (hg : Integrable g (ν.withDensityᵥ k).variation) :
       Integrable (fun x ↦ k x * g x) ν := by
     rw [hρ] at hg
-    exact hg.mul_of_withDensity_enorm hk.aestronglyMeasurable
+    exact hg.mul_of_withDensity_eNorm hk.aestronglyMeasurable
   have hdist {g : X → ℂ} (hg : Integrable g (ν.withDensityᵥ k).variation) :
       ‖∫ x, k x * g x ∂ν‖ ≤ ∫ x, ‖g x‖ ∂(ν.withDensityᵥ k).variation := by
     rw [hρ, integral_withDensity_eq_integral_smul₀ hkm]
